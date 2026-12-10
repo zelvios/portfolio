@@ -8,7 +8,7 @@
 	import GridCell from '#lib/components/ui/GridCell.svelte';
 	import BrowserFrame from '#lib/components/ui/BrowserFrame.svelte';
 	import GitFlow from '#lib/components/ui/GitFlow.svelte';
-	import Highlights from '#lib/components/sections/Highlights.svelte';
+	import HomeHighlights from '#lib/components/sections/HomeHighlights.svelte';
 	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
 	import DotPattern from '#lib/components/ui/DotPattern.svelte';
 </script>
@@ -73,7 +73,7 @@
 
 		<GridCell class="sm:col-span-2" fadeSides>
 			{@render label(m.hl_label())}
-			<Highlights />
+			<HomeHighlights />
 		</GridCell>
 
 		<GridCell class="isolate items-center text-center sm:col-span-2">

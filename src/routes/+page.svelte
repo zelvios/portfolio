@@ -1,10 +1,12 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
-	import Hero from '#lib/components/sections/Hero.svelte';
 	import Header from '#lib/components/layout/Header.svelte';
-	import Intro from '#lib/components/sections/Intro.svelte';
-	import HomeOverview from '#lib/components/sections/HomeOverview.svelte';
+	import HomeHero from '#lib/components/sections/HomeHero.svelte';
+	import HomeIntro from '#lib/components/sections/HomeIntro.svelte';
+	import HomeApproach from '#lib/components/sections/HomeApproach.svelte';
+	import HomeHighlights from '#lib/components/sections/HomeHighlights.svelte';
+	import HomeOutro from '#lib/components/sections/HomeOutro.svelte';
 	import Seo from '#lib/components/ui/Seo.svelte';
 
 	const site = 'https://jacob-j.com';
@@ -64,8 +66,10 @@
 	{@html `<script type="application/ld+json">${jsonLd}</` + `script>`}
 </svelte:head>
 
-<Hero />
+<HomeHero />
 <div data-sticky-sentinel class="mt-16 h-px"></div>
 <Header hero />
-<Intro />
-<HomeOverview />
+<HomeIntro />
+<HomeApproach />
+<HomeHighlights />
+<HomeOutro />

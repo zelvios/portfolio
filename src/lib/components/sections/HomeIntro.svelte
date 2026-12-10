@@ -29,8 +29,7 @@
 				</span>
 			</a>
 			<a
-				href="#home-overview"
-				data-scroll
+				href="#approach"
 				class="mt-12 inline-flex items-center gap-1.5 text-sm text-subtext0 transition-colors hover:text-accent"
 			>
 				<ChevronDown class="size-4 text-accent motion-safe:animate-bounce" aria-hidden="true" />
