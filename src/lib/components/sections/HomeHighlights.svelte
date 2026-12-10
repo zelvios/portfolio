@@ -1,231 +1,220 @@
 <script lang="ts">
-	import { ExternalLink, ChevronDown } from '@lucide/svelte';
-	import * as m from '#lib/paraglide/messages.js';
 	import type { Picture } from '@sveltejs/enhanced-img';
-	import Shot from '#lib/components/ui/Shot.svelte';
+	import type { Path } from '$app/types';
+	import { resolve } from '$app/paths';
+	import { ArrowRight, ChevronDown, ExternalLink } from '@lucide/svelte';
+	import { href } from '#lib/i18n.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import { work } from '#lib/work/index.js';
 	import GridFrame from '#lib/components/ui/GridFrame.svelte';
 	import GridCell from '#lib/components/ui/GridCell.svelte';
 	import SectionLabel from '#lib/components/ui/SectionLabel.svelte';
+	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
+	import Shot from '#lib/components/ui/Shot.svelte';
 
-	// in page thumbnails - three widths
 	const thumbs = import.meta.glob<Picture>('/src/lib/assets/highlights/*.png', {
 		eager: true,
 		import: 'default',
-		query: { enhanced: true, w: '1600;1100;700' }
+		query: { enhanced: true, w: '1100;700;400' }
 	});
-	// lightbox: original resolution - only fetched when opened
 	const originals = import.meta.glob<string>('/src/lib/assets/highlights/*.png', {
 		eager: true,
 		import: 'default',
 		query: '?url'
 	});
 
-	const shot = (name: string, fit?: 'cover' | 'contain') => {
+	const shot = (name: string) => {
 		const key = `/src/lib/assets/highlights/${name}.png`;
 		const src = thumbs[key];
 		const full = originals[key];
 		if (!src || !full) throw new Error(`Missing highlight image: ${name}`);
-		return { src, full, fit };
+		return { src, full };
 	};
 
-	const items = $derived([
-		{
-			name: 'SenseCare',
-			title: m.hl_1_title(),
-			text: m.hl_1_text(),
-			tag: 'ESP32 - Rust - SvelteKit - PostgreSQL',
-			repo: 'https://github.com/zelvios/sensecare',
-			images: [shot('sensecare-1'), shot('sensecare-2'), shot('sensecare-3')]
+	const extras: Record<string, { text: () => string; images: ReturnType<typeof shot>[] }> = {
+		sensecare: {
+			text: m.hl_1_text,
+			images: [shot('sensecare-1'), shot('sensecare-2')]
 		},
-		{
-			name: 'jacob-j.com',
-			title: m.hl_2_title(),
-			text: m.hl_2_text(),
-			tag: 'SvelteKit - adapter-static - Tailwind - Paraglide',
-			repo: 'https://github.com/zelvios/portfolio',
-			images: [shot('portfolio-1'), shot('portfolio-2', 'contain')]
+		portfolio: {
+			text: m.hl_2_text,
+			images: [shot('portfolio-1'), shot('portfolio-2')]
 		}
-	]);
-
-	const sequence = (name: string, title: string, text: string) => {
-		const parts = [name.split(' '), title.split(' '), text.split(' ')];
-		const total = parts.flat().length;
-		let n = 0;
-		const [nameWords, titleWords, textWords] = parts.map((words) =>
-			words.map((w) => ({ w, pos: n++ / total }))
-		);
-		return { name: nameWords, title: titleWords, text: textWords };
 	};
+
+	const items = work.filter((entry) => entry.slug in extras);
+	const total = items.length;
 </script>
 
 <section id="highlights">
-	<GridFrame cols="grid-cols-1">
+	<GridFrame
+		cols="grid-cols-1"
+		bottom={false}
+		class="isolate before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-mantle"
+	>
 		<GridCell fadeSides>
-			<SectionLabel text={m.hl_label()} />
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<SectionLabel text={m.hl_label()} />
+				<p class="flex items-center gap-1.5 text-xs text-subtext0">
+					<ChevronDown class="size-3.5 text-accent motion-safe:animate-bounce" aria-hidden="true" />
+					{m.hl_scroll_hint()}
+				</p>
+			</div>
 
-			<div data-reveal class="relative mt-4" style="height: calc({items.length} * 120dvh)">
-				<div class="sticky top-20 flex h-[calc(100dvh-6rem)] flex-col justify-center gap-4 py-6">
-					<div class="grid">
-						{#each items as item (item.title)}
-							{@const seq = sequence(item.name, item.title, item.text)}
-							<div
-								data-slide
-								class="invisible col-start-1 row-start-1 flex flex-col data-active:visible"
-							>
-								<h3 class="text-xl font-bold tracking-tight text-accent sm:text-2xl">
-									{#each seq.name as part, j (j)}
-										<span class="word" style="--w: {part.pos}">{part.w + ' '}</span>
-									{/each}
-								</h3>
-								<p class="mt-1 text-text sm:text-lg">
-									{#each seq.title as part, j (j)}
-										<span class="word" style="--w: {part.pos}">{part.w + ' '}</span>
-									{/each}
-								</p>
-								<span class="mt-4 block h-px w-full bg-surface0" aria-hidden="true"></span>
-								<p class="mt-4 max-w-[85ch] text-sm leading-relaxed text-text">
-									{#each seq.text as part, j (j)}
-										<span class="word" style="--w: {part.pos}">{part.w + ' '}</span>
-									{/each}
-								</p>
-								<div
-									class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6 text-xs text-subtext0"
-								>
-									<span>{item.tag}</span>
-									<a
-										href={item.repo}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="inline-flex items-center gap-1.5 rounded-md border border-surface1 bg-mantle px-2.5 py-1 font-bold text-text transition-colors hover:border-accent hover:text-accent"
+			<div data-reveal class="stack relative mt-6 [--card:74dvh] sm:[--card:30rem]">
+				<span
+					aria-hidden="true"
+					class="pointer-events-none absolute top-0 left-0 w-0"
+					style="height: {total * 20}dvh"
+				></span>
+
+				<div class="pointer-events-none absolute inset-0" aria-hidden="true">
+					<div class="sticky top-0 h-dvh">
+						<p
+							class="absolute right-0 flex items-start gap-[0.06em] text-[clamp(5rem,18dvh,13rem)] leading-none font-medium tracking-tighter italic opacity-60 select-none"
+							style="top: calc(50dvh - var(--card) / 2 - {((total - 1) / 2) * 1.25}rem - 0.72em)"
+						>
+							<span class="text-transparent [-webkit-text-stroke:3px_var(--ctp-surface2)]">
+								{#each items as item, i (item.slug)}
+									<span
+										data-slide
+										data-active={i === 0 ? '' : undefined}
+										class="hidden data-active:inline">{String(i + 1).padStart(2, '0')}</span
 									>
-										<ExternalLink class="size-3.5" aria-hidden="true" />
-										GitHub
-									</a>
+								{/each}
+							</span>
+							<span class="mt-[0.6em] text-[0.18em] font-bold tracking-normal text-surface2">
+								/ {String(total).padStart(2, '0')}
+							</span>
+						</p>
+					</div>
+				</div>
+
+				{#each items as item, i (item.slug)}
+					{@const link = resolve(href(`/work/${item.slug}`) as Path)}
+					{@const extra = extras[item.slug]}
+					<div class="sticky top-0 flex h-dvh items-center">
+						<article
+							class="card relative grid w-full origin-top items-center gap-6 border border-surface0 bg-crust p-5 shadow-xl shadow-crust/60 max-sm:min-h-(--card) sm:h-(--card) sm:grid-cols-2 sm:gap-10 sm:p-8"
+							style="top: {(i - (total - 1) / 2) * 1.25}rem; --to: {1 -
+								(total - i) * 0.03}; animation-range: contain {(i / total) * 100}% contain 100%"
+						>
+							<div class="flex flex-col self-stretch pb-6">
+								<h3 class="text-xl font-bold tracking-tight text-accent sm:text-2xl">
+									{item.name}
+								</h3>
+								<p class="mt-1 text-sm text-subtext0">{item.summary()}</p>
+								<p class="my-auto py-4 text-sm leading-relaxed text-subtext1">{extra.text()}</p>
+								<p class="text-xs text-subtext0">{item.tag}</p>
+
+								<div class="mt-4 flex flex-wrap gap-3">
+									<ButtonLink href={link} size="sm">
+										{m.about_read_more()}<span class="sr-only"> - {item.name}</span>
+										<ArrowRight class="size-3.5" aria-hidden="true" />
+									</ButtonLink>
+									{#if item.repo}
+										<ButtonLink href={item.repo} size="sm" external>
+											<ExternalLink class="size-3.5" aria-hidden="true" />
+											GitHub
+										</ButtonLink>
+									{/if}
 								</div>
 							</div>
-						{/each}
-					</div>
 
-					<!-- figure -->
-					<div class="relative aspect-[4/3] max-h-[50dvh] w-full">
-						{#each items as item, i (item.title)}
-							<figure
-								data-figure
-								data-carousel
-								class="pointer-events-none absolute inset-0 flex flex-col gap-3 opacity-0 transition-opacity duration-500 data-active:pointer-events-auto data-active:opacity-100"
-								style="--n: {item.images.length}"
-							>
-								<!-- images -->
+							<figure data-figure data-carousel class="flex min-w-0 flex-col gap-3">
 								<div
-									class="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-surface0 bg-mantle"
+									class="relative aspect-[16/10] w-full overflow-hidden border border-surface0 bg-mantle max-sm:max-h-[22dvh]"
 								>
-									{#each item.images as image, k (k)}
+									{#each extra.images as image, k (k)}
 										{@const id = `shot-${i}-${k}`}
 										<div
 											data-shot
-											class="pointer-events-none absolute inset-0 flex items-center justify-center bg-mantle opacity-0 transition-opacity duration-500 data-current:pointer-events-auto data-current:opacity-100"
+											data-current={k === 0 ? '' : undefined}
+											class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 data-current:pointer-events-auto data-current:opacity-100"
 										>
-											{#if image}
+											<button
+												type="button"
+												popovertarget={id}
+												aria-label={m.hl_zoom()}
+												class="h-full w-full cursor-zoom-in"
+											>
+												<Shot
+													src={image.src}
+													fit="cover"
+													sizes="(min-width: 640px) 352px, calc(100vw - 7rem)"
+													alt="{item.name} {k + 1}"
+													class="object-top"
+												/>
+											</button>
+
+											<div
+												{id}
+												popover
+												data-lightbox
+												class="group/lb m-auto max-h-[90dvh] max-w-[90vw] overflow-auto border border-surface0 bg-crust p-2 backdrop:bg-crust/80 backdrop:backdrop-blur-sm"
+											>
 												<button
 													type="button"
-													popovertarget={id}
-													aria-label={m.hl_zoom()}
-													class="h-full w-full cursor-zoom-in"
+													data-zoom
+													aria-label={m.hl_zoom_toggle()}
+													class="block cursor-zoom-in group-data-zoomed/lb:cursor-zoom-out"
 												>
-													<Shot
-														src={image.src}
-														fit={image.fit}
-														sizes="(min-width: 896px) 832px, calc(100vw - 3rem)"
-														alt="{item.title} {k + 1}"
+													<img
+														src={image.full}
+														alt="{item.name} {k + 1}"
+														loading="lazy"
+														decoding="async"
+														class="max-h-[calc(90dvh-1rem)] w-auto object-contain group-data-zoomed/lb:max-h-none group-data-zoomed/lb:w-[160vw] group-data-zoomed/lb:max-w-none"
 													/>
 												</button>
-
-												<div
-													{id}
-													popover
-													data-lightbox
-													class="group/lb m-auto max-h-[90dvh] max-w-[90vw] overflow-auto rounded-lg border border-surface0 bg-crust p-2 backdrop:bg-crust/80 backdrop:backdrop-blur-sm"
-												>
-													<button
-														type="button"
-														data-zoom
-														aria-label={m.hl_zoom_toggle()}
-														class="block cursor-zoom-in group-data-zoomed/lb:cursor-zoom-out"
-													>
-														<img
-															src={image.full}
-															alt="{item.title} {k + 1}"
-															loading="lazy"
-															decoding="async"
-															class="max-h-[calc(90dvh-1rem)] w-auto object-contain group-data-zoomed/lb:max-h-none group-data-zoomed/lb:w-[160vw] group-data-zoomed/lb:max-w-none"
-														/>
-													</button>
-												</div>
-											{:else}
-												<span class="text-xs text-subtext0">[image {k + 1}]</span>
-											{/if}
+											</div>
 										</div>
 									{/each}
 								</div>
 
-								<!-- under the image: scroll hint and progress bars -->
-								<div class="flex items-center justify-between gap-4">
-									<p class="flex items-center gap-1.5 text-xs text-subtext0">
-										<ChevronDown
-											class="size-3.5 text-accent motion-safe:animate-bounce"
-											aria-hidden="true"
-										/>
-										{m.hl_scroll_hint()}
-									</p>
-
-									<div class="flex items-center gap-3">
-										<span class="text-xs text-subtext0">{m.hl_images()}</span>
-										<div class="flex gap-2">
-											{#each item.images.keys() as k (k)}
-												<button
-													type="button"
-													data-goto={k}
-													aria-label={m.hl_image({ n: k + 1 })}
-													class="group/bar flex h-6 w-12 cursor-pointer items-center"
-												>
-													<span
-														class="h-1 w-full overflow-hidden rounded-full bg-surface1 transition-colors group-hover/bar:bg-surface2"
-													>
-														<span
-															class="bar block h-full w-full origin-left bg-accent"
-															style="--k: {k}"
-														></span>
-													</span>
-												</button>
-											{/each}
-										</div>
-									</div>
+								<div class="flex h-7 items-center justify-center gap-2">
+									{#each extra.images.keys() as k (k)}
+										<button
+											type="button"
+											data-goto={k}
+											aria-label={m.hl_image({ n: k + 1 })}
+											class="group/bar flex h-6 w-12 cursor-pointer items-center"
+										>
+											<span
+												class="h-1 w-full overflow-hidden bg-surface1 transition-colors group-hover/bar:bg-surface2"
+											>
+												<span data-bar class="block h-full w-full origin-left scale-x-0 bg-accent"
+												></span>
+											</span>
+										</button>
+									{/each}
 								</div>
 							</figure>
-						{/each}
+						</article>
 					</div>
-				</div>
+				{/each}
 			</div>
 		</GridCell>
 	</GridFrame>
 </section>
 
 <style>
-	.word {
-		opacity: clamp(0.25, calc((var(--p, 0) - var(--w)) * 6 + 1), 1);
-	}
-
-	.bar {
-		scale: clamp(0, calc((var(--p, 0) - var(--k) / var(--n)) * var(--n)), 1) 1;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.word {
-			opacity: 1;
+	@keyframes shrink {
+		to {
+			scale: var(--to);
 		}
+	}
 
-		.bar {
-			scale: 1;
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.stack {
+				view-timeline: --stack block;
+			}
+
+			.card {
+				animation: shrink linear both;
+				animation-timeline: --stack;
+			}
 		}
 	}
 </style>

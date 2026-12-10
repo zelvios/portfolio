@@ -11,7 +11,7 @@
 </script>
 
 <section id="outro">
-	<GridFrame cols="grid-cols-1">
+	<GridFrame cols="grid-cols-1" top={false}>
 		<GridCell class="isolate items-center text-center">
 			<div
 				class="pointer-events-none absolute inset-0 -z-10 mask-[radial-gradient(ellipse_60%_70%_at_50%_50%,black,transparent)]"

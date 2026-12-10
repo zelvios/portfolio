@@ -132,6 +132,7 @@
 				// timed image carousel in highlight figures
 				document.querySelectorAll('[data-carousel]').forEach((fig) => {
 					const shots = [...fig.querySelectorAll('[data-shot]')];
+					const bars = [...fig.querySelectorAll('[data-bar]')];
 					const n = shots.length;
 					const per = 8000;
 					const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,7 +148,10 @@
 					const tick = (now) => {
 						const active = fig.hasAttribute('data-active');
 						if (active && !wasActive) start = now;
-						if (!active && wasActive) shots.forEach((s) => s.removeAttribute('data-current'));
+						if (!active && wasActive) {
+							shots.forEach((s, i) => s.toggleAttribute('data-current', i === 0));
+							bars.forEach((b) => (b.style.scale = '0 1'));
+						}
 						wasActive = active;
 
 						// freeze the clock while an image is open in the lightbox
@@ -157,8 +161,8 @@
 						if (active) {
 							const p = reduce || n === 1 ? 1 : ((now - start) % (n * per)) / (n * per);
 							const cur = reduce ? 0 : Math.min(Math.floor(p * n), n - 1);
-							fig.style.setProperty('--p', String(p));
 							shots.forEach((s, i) => s.toggleAttribute('data-current', i === cur));
+							bars.forEach((b, i) => (b.style.scale = `${Math.min(Math.max(p * n - i, 0), 1)} 1`));
 						}
 						requestAnimationFrame(tick);
 					};
