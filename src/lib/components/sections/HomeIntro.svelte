@@ -3,12 +3,17 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import Section from '#lib/components/ui/Section.svelte';
 	import DenmarkDots from '#lib/components/ui/DenmarkDots.svelte';
+	import SectionLabel from '#lib/components/ui/SectionLabel.svelte';
 </script>
 
-<Section id="intro" title={m.intro_label()} class="mt-26">
-	<div class="mt-auto -mb-6 grid items-end gap-12 sm:grid-cols-2">
+<Section
+	id="intro"
+	class="isolate mt-[14dvh] before:absolute before:top-15.75 before:bottom-15.75 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-mantle"
+>
+	<div class="grid items-center gap-12 sm:grid-cols-2">
 		<div>
-			<p class="text-sm leading-relaxed text-text">{m.intro_text()}</p>
+			<SectionLabel text={m.intro_label()} />
+			<p class="mt-3 text-sm leading-relaxed text-text">{m.intro_text()}</p>
 
 			<a
 				href="https://github.com/zelvios"
@@ -24,10 +29,13 @@
 					<ExternalLink class="size-3.5" aria-hidden="true" />
 				</span>
 			</a>
-			<p class="mt-12 flex items-center gap-1.5 text-sm text-subtext0">
+			<a
+				href="#approach"
+				class="mt-12 inline-flex items-center gap-1.5 text-sm text-subtext0 transition-colors hover:text-accent"
+			>
 				<ChevronDown class="size-4 text-accent motion-safe:animate-bounce" aria-hidden="true" />
 				{m.intro_more()}
-			</p>
+			</a>
 		</div>
 
 		<figure class="flex flex-col items-center gap-4 justify-self-center sm:justify-self-end">

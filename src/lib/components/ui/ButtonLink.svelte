@@ -13,11 +13,14 @@
 	let { href, size = 'md', external = false, class: className = '', children }: Props = $props();
 
 	const base =
-		'inline-flex items-center gap-2 rounded-md border border-surface1 bg-mantle font-bold text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+		'group/btn relative inline-flex items-center gap-2 border border-surface0 bg-mantle font-bold text-text transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 	const sizes = {
 		sm: 'h-7 px-2.5 text-xs',
 		md: 'h-9 px-3.5 text-xs'
 	};
+
+	const corner =
+		'pointer-events-none absolute size-1.5 border-surface1 transition-colors group-hover/btn:border-accent group-focus-visible/btn:border-accent';
 </script>
 
 <a
@@ -27,4 +30,9 @@
 	class="{base} {sizes[size]} {className}"
 >
 	{@render children()}
+
+	<span aria-hidden="true" class="{corner} -top-px -left-px border-t-2 border-l-2"></span>
+	<span aria-hidden="true" class="{corner} -top-px -right-px border-t-2 border-r-2"></span>
+	<span aria-hidden="true" class="{corner} -bottom-px -left-px border-b-2 border-l-2"></span>
+	<span aria-hidden="true" class="{corner} -right-px -bottom-px border-r-2 border-b-2"></span>
 </a>
