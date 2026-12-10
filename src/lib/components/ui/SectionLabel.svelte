@@ -2,7 +2,8 @@
 	let { text }: { text: string } = $props();
 </script>
 
-<h2 class="flex items-center gap-2.5 text-sm font-bold text-accent">
-	<span class="h-px w-2 bg-accent" aria-hidden="true"></span>
+<h2
+	class="w-fit bg-linear-to-r from-text via-text to-accent bg-clip-text text-xl font-bold tracking-tight text-transparent sm:text-2xl"
+>
 	{text}
 </h2>

@@ -3,6 +3,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import Section from '#lib/components/ui/Section.svelte';
 	import DenmarkDots from '#lib/components/ui/DenmarkDots.svelte';
+	import SectionLabel from '#lib/components/ui/SectionLabel.svelte';
 </script>
 
 <Section
@@ -11,7 +12,7 @@
 >
 	<div class="grid items-center gap-12 sm:grid-cols-2">
 		<div>
-			<h2 class="text-xl font-bold tracking-tight text-text sm:text-2xl">{m.intro_label()}</h2>
+			<SectionLabel text={m.intro_label()} />
 			<p class="mt-3 text-sm leading-relaxed text-text">{m.intro_text()}</p>
 
 			<a

@@ -28,9 +28,10 @@
 :root {
 	color-scheme: dark;
 
-	/* defaults for the dot twinkle animation */
+	/* defaults for animations */
 	--twinkle-delay: 0s;
 	--twinkle-duration: 6s;
+	--shine-delay: 0s;
 
 	--ctp-crust: light-dark(#dce0e8, #11111b);
 	--ctp-mantle: light-dark(#e6e9ef, #181825);
@@ -120,7 +121,6 @@
 
 	/* Dot twinkle (DotPattern) */
 	--animate-twinkle: twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite both;
-
 	@keyframes twinkle {
 		0%,
 		70%,
@@ -131,6 +131,18 @@
 		85% {
 			opacity: 1;
 			scale: 1;
+		}
+	}
+
+	--animate-shine: shine 8s linear var(--shine-delay) infinite;
+
+	@keyframes shine {
+		0% {
+			background-position: -50% 0;
+		}
+		25%,
+		100% {
+			background-position: -250% 0;
 		}
 	}
 }
