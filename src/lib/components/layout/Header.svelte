@@ -21,11 +21,26 @@
 	]);
 
 	const pill =
-		'inline-flex h-9 items-center rounded-md border border-surface1 bg-mantle px-3.5 text-xs font-bold transition-all duration-300 hover:border-accent ' +
-		'group-data-stuck:h-auto group-data-stuck:border-transparent group-data-stuck:bg-transparent group-data-stuck:px-2 group-data-stuck:py-1 group-data-stuck:text-sm group-data-stuck:font-medium group-data-stuck:hover:border-transparent group-data-stuck:aria-[current=page]:font-bold';
+		'group/pill relative inline-flex h-9 items-center border border-surface0 bg-mantle px-3.5 text-xs font-bold transition-all duration-300 ' +
+		'group-data-stuck:h-auto group-data-stuck:border-transparent group-data-stuck:bg-transparent group-data-stuck:px-2 group-data-stuck:py-1 group-data-stuck:text-sm group-data-stuck:font-medium group-data-stuck:aria-[current=page]:font-bold';
+
+	const corner =
+		'pointer-events-none absolute size-1.5 border-surface1 transition-[border-color,opacity] duration-300';
+
+	const pillCorner = 'group-hover/pill:border-accent group-data-stuck:opacity-0';
+	const boxCorner = 'group-hover/box:border-accent';
 </script>
 
-{#snippet navLinks(itemClass: string)}
+{#snippet corners(extra: string)}
+	<span aria-hidden="true" class="{corner} {extra} -top-px -left-px border-t-2 border-l-2"></span>
+	<span aria-hidden="true" class="{corner} {extra} -top-px -right-px border-t-2 border-r-2"></span>
+	<span aria-hidden="true" class="{corner} {extra} -bottom-px -left-px border-b-2 border-l-2"
+	></span>
+	<span aria-hidden="true" class="{corner} {extra} -right-px -bottom-px border-r-2 border-b-2"
+	></span>
+{/snippet}
+
+{#snippet navLinks(itemClass: string, bracketed = false)}
 	{#each links as link (link.href)}
 		<li>
 			<a
@@ -36,6 +51,9 @@
 				class="transition-colors hover:text-accent aria-[current=page]:font-bold aria-[current=page]:text-accent {itemClass}"
 			>
 				{link.label}
+				{#if bracketed}
+					{@render corners(pillCorner)}
+				{/if}
 			</a>
 		</li>
 	{/each}
@@ -55,7 +73,7 @@
 		sm:grid sm:h-14 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-0 sm:py-0
 		{hero ? '' : 'px-4 sm:px-8'}"
 	>
-		<!-- logo: reserved space -->
+		<!-- logo -->
 		<a
 			aria-label={m.nav_home()}
 			class="invisible hidden items-center gap-2 justify-self-start font-bold opacity-0 transition-opacity duration-300 group-data-stuck:visible group-data-stuck:flex group-data-stuck:opacity-100 hover:text-accent sm:flex"
@@ -69,22 +87,25 @@
 		<ul
 			class="flex items-center gap-3 text-sm text-text group-data-stuck:gap-2 group-data-stuck:text-subtext0 max-sm:group-data-stuck:hidden"
 		>
-			{@render navLinks(pill)}
+			{@render navLinks(pill, true)}
 		</ul>
 
 		<span aria-hidden="true" class="basis-full group-data-stuck:hidden sm:hidden"></span>
 
 		<!-- language and theme -->
-		<ul
-			class="flex items-center divide-x divide-surface1 justify-self-end overflow-hidden rounded-md border border-surface1 bg-mantle text-xs text-text transition-colors group-data-stuck:text-subtext0 hover:border-accent max-sm:group-data-stuck:hidden"
+		<div
+			class="group/box relative justify-self-end border border-surface0 bg-mantle text-xs text-text transition-colors group-data-stuck:text-subtext0 max-sm:group-data-stuck:hidden"
 		>
-			<li>
-				<LanguageMenu />
-			</li>
-			<li>
-				<ThemeToggle class="flex h-7 items-center px-2" label={m.theme_toggle()} />
-			</li>
-		</ul>
+			<ul class="flex items-center divide-x divide-surface0">
+				<li>
+					<LanguageMenu />
+				</li>
+				<li>
+					<ThemeToggle class="flex h-7 items-center px-2" label={m.theme_toggle()} />
+				</li>
+			</ul>
+			{@render corners(boxCorner)}
+		</div>
 
 		<!-- mobile burger -->
 		<MobileMenu
