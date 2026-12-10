@@ -20,7 +20,7 @@
 	</h2>
 {/snippet}
 
-<section id="home-overview" class="mt-48">
+<section id="home-overview" class="mt-48 scroll-mt-[25dvh]">
 	<GridFrame cols="sm:grid-cols-[1fr_2fr]">
 		<GridCell>
 			{@render label(m.home_values_label())}

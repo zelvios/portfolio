@@ -152,6 +152,12 @@
 	::selection {
 		@apply bg-accent text-base;
 	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
 }
 
 /* (src/lib/work/content/*.svelte) */
