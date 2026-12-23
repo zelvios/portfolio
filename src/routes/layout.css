@@ -36,6 +36,9 @@
 	--step: 40ms;
 	--t0: 0ms;
 	--i: 0;
+	--n: 1;
+	--lit: 0;
+	--band: 0.07;
 
 	--ctp-crust: light-dark(#dce0e8, #11111b);
 	--ctp-mantle: light-dark(#e6e9ef, #181825);
@@ -199,9 +202,19 @@
 	}
 }
 
+@keyframes light {
+	0% {
+		color: var(--ctp-surface2);
+	}
+	50% {
+		color: var(--ctp-red);
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
-	.write > span {
-		animation: write var(--write) calc(var(--t0) + var(--i) * var(--step)) both;
+	.write-scroll[data-on] > span {
+		animation: light 1s linear both paused;
+		animation-delay: calc((var(--i) / var(--n) - var(--lit)) / var(--band) * 1s);
 	}
 }
 

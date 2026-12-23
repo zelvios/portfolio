@@ -1,25 +1,26 @@
 <script lang="ts">
-	import { ChevronDown, ExternalLink, MapPin } from '@lucide/svelte';
+	import { ExternalLink, MapPin } from '@lucide/svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import Section from '#lib/components/ui/Section.svelte';
 	import DenmarkDots from '#lib/components/ui/DenmarkDots.svelte';
-	import SectionLabel from '#lib/components/ui/SectionLabel.svelte';
+	import WriteText from '#lib/components/ui/WriteText.svelte';
 </script>
 
 <Section
 	id="intro"
 	class="isolate -mt-16 before:absolute before:top-15.75 before:bottom-15.75 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-mantle"
 >
-	<div class="grid items-center gap-12 sm:grid-cols-2">
+	<div class="grid items-center gap-12 py-16 sm:grid-cols-2 sm:py-24">
 		<div>
-			<SectionLabel text={m.intro_label()} />
-			<p class="mt-3 text-sm leading-relaxed text-text">{m.intro_text()}</p>
+			<p class="text-lg leading-relaxed text-text sm:text-xl">
+				<WriteText text={m.intro_text()} scroll />
+			</p>
 
 			<a
 				href="https://github.com/zelvios"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="group mt-4 flex items-center justify-between gap-3 border-t border-surface0 pt-4 text-sm transition-colors hover:text-accent"
+				class="group mt-6 flex items-center justify-between gap-3 border-t border-surface0 pt-4 text-[1rem] transition-colors hover:text-accent"
 			>
 				<span>{m.intro_github()}</span>
 				<span
@@ -29,21 +30,14 @@
 					<ExternalLink class="size-3.5" aria-hidden="true" />
 				</span>
 			</a>
-			<a
-				href="#approach"
-				class="mt-12 inline-flex items-center gap-1.5 text-sm text-subtext0 transition-colors hover:text-accent"
-			>
-				<ChevronDown class="size-4 text-accent motion-safe:animate-bounce" aria-hidden="true" />
-				{m.intro_more()}
-			</a>
 		</div>
 
 		<figure class="flex flex-col items-center gap-4 justify-self-center sm:justify-self-end">
 			<DenmarkDots class="w-56 text-subtext0 sm:w-64" />
 			<figcaption
-				class="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.2em] text-subtext0 uppercase"
+				class="inline-flex items-center gap-1.5 text-sm font-bold tracking-[0.2em] text-subtext0 uppercase"
 			>
-				<MapPin class="size-3.5 text-accent" aria-hidden="true" />
+				<MapPin class="size-4 text-accent" aria-hidden="true" />
 				{m.intro_from()}
 			</figcaption>
 		</figure>

@@ -204,6 +204,40 @@
 					el.style.setProperty('--my', `${e.clientY - r.top}px`);
 				});
 
+				const lit = [...document.querySelectorAll('.write-scroll')];
+				if (lit.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					const goal = lit.map(() => 0);
+					const now = lit.map(() => 0);
+					let busy = false;
+					const glide = () => {
+						busy = false;
+						lit.forEach((el, i) => {
+							const gap = goal[i] - now[i];
+							if (gap <= 0) return;
+							now[i] += Math.min(Math.max(gap * 0.08, 0.001), 0.012, gap);
+							el.style.setProperty('--lit', now[i].toFixed(4));
+							if (now[i] < goal[i]) busy = true;
+						});
+						if (busy) requestAnimationFrame(glide);
+					};
+					const measure = () => {
+						lit.forEach((el, i) => {
+							const top = el.getBoundingClientRect().top;
+							const p =
+								Math.min(Math.max((innerHeight * 0.75 - top) / (innerHeight * 0.55), 0), 1) * 1.2;
+							if (p > goal[i]) goal[i] = p;
+						});
+						if (!busy) {
+							busy = true;
+							requestAnimationFrame(glide);
+						}
+					};
+					lit.forEach((el) => el.toggleAttribute('data-on', true));
+					addEventListener('scroll', measure, { passive: true });
+					addEventListener('resize', measure);
+					measure();
+				}
+
 				const hero = /** @type {HTMLElement | null} */ (document.querySelector('[data-hero]'));
 				const canvas = hero && hero.querySelector('canvas');
 				const anchor = hero && hero.querySelector('[data-hero-anchor]');
