@@ -11,6 +11,7 @@
 	import { ArrowRight } from '@lucide/svelte';
 	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
 	import DotPattern from '#lib/components/ui/DotPattern.svelte';
+	import TextMarquee from '#lib/components/ui/TextMarquee.svelte';
 
 	const groups = $derived([
 		{
@@ -24,14 +25,23 @@
 			items: work.filter((w) => w.kind === 'project')
 		}
 	]);
+
+	const tech = [...new Set(work.flatMap((w) => w.tag.split(' - ')))];
 </script>
 
 <Seo title={m.work_meta_title()} description={m.work_description()} />
 
 <Section id="work-intro" compact centered class="z-10">
-	<div class="flex h-[clamp(8rem,15dvh,20rem)] flex-col items-center justify-center">
-		<h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{m.work_title()}</h1>
-		<p class="mt-4 max-w-prose text-sm leading-relaxed text-subtext0">{m.work_description()}</p>
+	<div class="mt-4 flex min-h-[clamp(8rem,15dvh,20rem)] flex-col items-center justify-center">
+		<h1 class="sr-only">{m.work_title()}</h1>
+		<p class="max-w-3xl text-2xl leading-snug font-bold tracking-tight text-text sm:text-3xl">
+			{m.work_description()}
+		</p>
+		<div aria-hidden="true" class="mt-4 flex items-center text-[1rem] font-bold sm:text-lg">
+			<span class="text-subtext0">{m.work_with()}</span>
+			<span class="mx-2 text-surface2">/</span>
+			<TextMarquee items={tech} class="text-text" />
+		</div>
 	</div>
 </Section>
 
