@@ -8,7 +8,7 @@
 
 <Section
 	id="intro"
-	class="isolate mt-[14dvh] before:absolute before:top-15.75 before:bottom-15.75 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-mantle"
+	class="isolate -mt-16 before:absolute before:top-15.75 before:bottom-15.75 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-mantle"
 >
 	<div class="grid items-center gap-12 sm:grid-cols-2">
 		<div>

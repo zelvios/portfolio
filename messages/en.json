@@ -51,6 +51,8 @@
 	"theme_toggle": "Toggle theme",
 
 	"hero_role": "Software developer - Portfolio",
+	"hero_line_1": "Software gets complicated.",
+	"hero_line_2": "I keep it\nmaintainable.",
 
 	"intro_label": "In short",
 	"intro_text": "I'm a Datatekniker with a specialisation in programming, born in 2002, working mostly in Rust and C#. I speak Danish and English.",

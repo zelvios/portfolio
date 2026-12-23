@@ -37,19 +37,6 @@
 			(() => {
 				const d = document.documentElement;
 
-				const sentinel = document.querySelector('[data-sticky-sentinel]');
-				if (sentinel && sentinel.nextElementSibling) {
-					const target = sentinel.nextElementSibling;
-					new IntersectionObserver(
-						([entry]) =>
-							target.toggleAttribute(
-								'data-stuck',
-								!entry.isIntersecting && entry.boundingClientRect.top < 0
-							),
-						{ rootMargin: '-1px 0px 0px 0px' }
-					).observe(sentinel);
-				}
-
 				// scroll progress and scroll-stepped highlights
 				const tracks = [...document.querySelectorAll('[data-reveal]')].map((track) => ({
 					track,
@@ -216,6 +203,127 @@
 					el.style.setProperty('--mx', `${e.clientX - r.left}px`);
 					el.style.setProperty('--my', `${e.clientY - r.top}px`);
 				});
+
+				const hero = /** @type {HTMLElement | null} */ (document.querySelector('[data-hero]'));
+				const canvas = hero && hero.querySelector('canvas');
+				const anchor = hero && hero.querySelector('[data-hero-anchor]');
+				const clear = hero && [...hero.querySelectorAll('[data-hero-clear]')].pop();
+				if (hero && canvas && anchor) {
+					const ctx = canvas.getContext('2d');
+					const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+					const play = !still;
+					const at = {
+						grid: Number(hero.dataset.grid),
+						point: Number(hero.dataset.point),
+						release: Number(hero.dataset.release)
+					};
+					let w = 0;
+					let h = 0;
+					let dots = [];
+					let color = '';
+					let frame = 0;
+					let visible = true;
+					let running = true;
+					let fade = play ? 1 : 0;
+
+					const layout = () => {
+						const r = canvas.getBoundingClientRect();
+						const a = (anchor.firstElementChild || anchor).getBoundingClientRect();
+						const c = (clear || anchor).getBoundingClientRect();
+						const dpr = Math.min(devicePixelRatio || 1, 2);
+						w = r.width;
+						h = r.height;
+						canvas.width = w * dpr;
+						canvas.height = h * dpr;
+						ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+						const gap = w < 640 ? 140 : 230;
+						const pad = 48;
+						const cols = Math.max(Math.floor(w / gap), 1);
+						const rows = Math.max(Math.floor(h / gap), 1);
+						const ox = (w - (cols - 1) * gap) / 2;
+						const oy = (h - (rows - 1) * gap) / 2;
+						const fs = parseFloat(getComputedStyle(anchor).fontSize);
+						const sr = Math.max(fs * 0.075, 3);
+						const cx = a.left - r.left + fs * 0.435;
+						const top = a.top - r.top + fs * 0.29 + sr;
+						const cells = [];
+						for (let i = 0; i < cols * rows; i++) {
+							const gx = ox + (i % cols) * gap;
+							const gy = oy + Math.floor(i / cols) * gap;
+							const inside =
+								gx > c.left - r.left - pad &&
+								gx < c.right - r.left + pad &&
+								gy > c.top - r.top - pad &&
+								gy < c.bottom - r.top + pad;
+							if (!inside) cells.push({ gx, gy });
+						}
+						dots = cells.map(({ gx, gy }, i) => {
+							const old = dots[i];
+							return {
+								x: old ? old.x : Math.random() * w,
+								y: old ? old.y : Math.random() * h,
+								vx: old ? old.vx : 0,
+								vy: old ? old.vy : 0,
+								a: Math.random() * Math.PI * 2,
+								r: 8,
+								gx,
+								gy,
+								cx,
+								cy: top,
+								sr
+							};
+						});
+					};
+
+					hero.toggleAttribute('data-play', play);
+					const start = performance.now();
+					const step = (now) => {
+						const t = play ? now - start : Infinity;
+						const mode = t < at.grid ? 0 : t < at.point ? 1 : t < at.release ? 2 : 3;
+						if (mode === 3) fade = Math.max(fade - 0.1, 0);
+						running = visible && !still && fade > 0;
+						if (frame++ % 30 === 0) color = getComputedStyle(canvas).color;
+						ctx.clearRect(0, 0, w, h);
+						ctx.globalAlpha = fade;
+						ctx.fillStyle = color;
+						for (const d of dots) {
+							if (mode === 0) {
+								d.a += (Math.random() - 0.5) * 0.3;
+								d.vx = (d.vx + Math.cos(d.a) * 0.008) * 0.98;
+								d.vy = (d.vy + Math.sin(d.a) * 0.008) * 0.98;
+							} else {
+								const k = mode === 1 ? 0.012 : 0.03;
+								const f = mode === 1 ? 0.86 : 0.8;
+								d.vx = (d.vx + ((mode === 1 ? d.gx : d.cx) - d.x) * k) * f;
+								d.vy = (d.vy + ((mode === 1 ? d.gy : d.cy) - d.y) * k) * f;
+							}
+							if (mode > 1) d.r += (d.sr - d.r) * 0.06;
+							d.x += d.vx;
+							d.y += d.vy;
+							if (mode === 0) {
+								if (d.x < -12) d.x = w + 12;
+								if (d.x > w + 12) d.x = -12;
+								if (d.y < -12) d.y = h + 12;
+								if (d.y > h + 12) d.y = -12;
+							}
+							ctx.beginPath();
+							ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+							ctx.fill();
+						}
+						if (running) requestAnimationFrame(step);
+					};
+
+					layout();
+					addEventListener('resize', layout);
+					new IntersectionObserver(([entry]) => {
+						visible = entry.isIntersecting;
+						if (visible && !running && !still && fade > 0) {
+							running = true;
+							requestAnimationFrame(step);
+						}
+					}).observe(canvas);
+					requestAnimationFrame(step);
+				}
 			})();
 		</script>
 	</body>
