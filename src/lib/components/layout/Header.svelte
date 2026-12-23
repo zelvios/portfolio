@@ -2,13 +2,16 @@
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { ArrowRight } from '@lucide/svelte';
 	import { href } from '#lib/i18n.js';
 	import * as m from '#lib/paraglide/messages.js';
+	import { work } from '#lib/work/index.js';
 	import Logo from '#lib/components/ui/Logo.svelte';
 	import ScrollProgress from '#lib/components/ui/ScrollProgress.svelte';
 	import MobileMenu from '#lib/components/ui/MobileMenu.svelte';
 	import ThemeToggle from '#lib/components/ui/ThemeToggle.svelte';
 	import LanguageMenu from '#lib/components/ui/LanguageMenu.svelte';
+	import Shot from '#lib/components/ui/Shot.svelte';
 
 	const home = $derived(resolve(href('/') as Path));
 
@@ -18,13 +21,15 @@
 		{ route: '/contact', href: resolve(href('/contact') as Path), label: m.nav_contact() }
 	]);
 
+	const projects = work.filter((w) => w.kind === 'project').slice(0, 3);
+
 	const corner =
 		'pointer-events-none absolute size-1.5 border-surface1 transition-colors duration-300 group-hover/box:border-accent';
 </script>
 
-{#snippet navLinks(itemClass: string)}
+{#snippet navLinks(itemClass: string, menu: boolean)}
 	{#each links as link (link.href)}
-		<li>
+		<li class="group/menu relative">
 			<a
 				href={link.href}
 				aria-current={page.route.id === link.route || page.route.id?.startsWith(link.route + '/')
@@ -34,14 +39,62 @@
 			>
 				{link.label}
 			</a>
+
+			{#if menu && link.route === '/work'}
+				<div
+					class="invisible absolute top-full left-1/2 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/menu:visible group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:opacity-100"
+				>
+					<div class="rounded-lg border border-surface0 bg-mantle p-3 shadow-lg shadow-crust/60">
+						<ul class="grid auto-cols-[18rem] grid-flow-col gap-4">
+							{#each projects as item (item.slug)}
+								<li>
+									<a
+										href={resolve(href(`/work/${item.slug}`) as Path)}
+										class="group/card relative block overflow-hidden rounded-md border border-surface0"
+									>
+										<div class="aspect-[16/10] overflow-hidden bg-surface0">
+											{#if item.image}
+												<Shot
+													src={item.image}
+													fit="cover"
+													sizes="288px"
+													alt=""
+													class="object-top transition-transform duration-300 motion-safe:group-hover/card:scale-110"
+												/>
+											{/if}
+										</div>
+										<span
+											class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-linear-to-t from-crust to-transparent px-3 pt-10 pb-2 text-[1rem] font-bold text-text"
+										>
+											<span class="truncate">{item.name}</span>
+											<ArrowRight
+												class="size-5 shrink-0 text-subtext0 transition-colors group-hover/card:text-accent"
+												aria-hidden="true"
+											/>
+										</span>
+									</a>
+								</li>
+							{/each}
+						</ul>
+
+						<a
+							href={link.href}
+							class="mt-3 flex items-center justify-between border-t border-surface0 px-1 pt-3 text-[1rem] text-subtext0 transition-colors hover:text-accent"
+						>
+							{m.about_more_work()}
+							<ArrowRight class="size-4" aria-hidden="true" />
+						</a>
+					</div>
+				</div>
+			{/if}
 		</li>
 	{/each}
 {/snippet}
 
 <header
 	class="sticky top-0 isolate z-40
-	before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2
-	before:border-b before:border-surface0 before:bg-crust/80 before:backdrop-blur"
+  before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2
+  before:border-b before:border-surface0 before:bg-crust/80 before:backdrop-blur"
 >
 	<nav
 		aria-label={m.nav_label()}
@@ -60,8 +113,8 @@
 		</a>
 
 		<!-- links -->
-		<ul class="flex items-center gap-4 text-[1rem] text-subtext0 max-sm:hidden">
-			{@render navLinks('px-2 py-1')}
+		<ul class="flex items-center gap-2 text-[1rem] text-subtext0 max-sm:hidden">
+			{@render navLinks('px-2 py-1', true)}
 		</ul>
 
 		<!-- language and theme -->
@@ -89,7 +142,7 @@
 			label={m.nav_menu()}
 		>
 			<ul class="flex flex-col">
-				{@render navLinks('block rounded px-3 py-2 hover:bg-surface0')}
+				{@render navLinks('block rounded px-3 py-2 hover:bg-surface0', false)}
 				<li>
 					<LanguageMenu variant="list" />
 				</li>

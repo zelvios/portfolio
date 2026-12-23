@@ -42,7 +42,7 @@ export const work: WorkEntry[] = [
 		summary: m.hl_1_title,
 		tag: 'ESP32 - Rust - SvelteKit - PostgreSQL',
 		date: '2026',
-		image: image('sensecare-2'),
+		image: image('sensecare-1'),
 		repo: 'https://github.com/zelvios/sensecare'
 	},
 	{
