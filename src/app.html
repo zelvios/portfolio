@@ -326,8 +326,9 @@
 								d.vx = (d.vx + Math.cos(d.a) * 0.008) * 0.98;
 								d.vy = (d.vy + Math.sin(d.a) * 0.008) * 0.98;
 							} else {
-								const k = mode === 1 ? 0.012 : 0.03;
-								const f = mode === 1 ? 0.86 : 0.8;
+								const ease = mode === 1 ? Math.min((t - at.grid) / 800, 1) ** 2 : 1;
+								const k = mode === 1 ? 0.012 * ease : 0.03;
+								const f = mode === 1 ? 0.84 : 0.8;
 								d.vx = (d.vx + ((mode === 1 ? d.gx : d.cx) - d.x) * k) * f;
 								d.vy = (d.vy + ((mode === 1 ? d.gy : d.cy) - d.y) * k) * f;
 							}

@@ -8,6 +8,8 @@
 	const erase = 300;
 	const hold = 1000;
 	const gather = 1100;
+
+	// # timeline ---
 	const at = $derived.by(() => {
 		let t = 600;
 		const lines = [m.hero_line_1(), m.hero_line_2()].map((text) => {
@@ -30,6 +32,7 @@
 	class="relative -mt-16 flex min-h-[calc(100dvh-3.5rem)] flex-col justify-center text-center select-none"
 	style="--step: {step}ms; --write: {write}ms; --back: {back}ms; --erase: {erase}ms"
 >
+	<!-- # dots --- -->
 	<canvas
 		aria-hidden="true"
 		class="pointer-events-none absolute top-0 left-1/2 -z-10 h-full w-screen -translate-x-1/2 mask-[linear-gradient(to_bottom,black_70%,transparent)] text-overlay0 opacity-80"
@@ -47,6 +50,7 @@
 			</p>
 		{/each}
 
+		<!-- # name and role --- -->
 		<h1 aria-label="{name} - {m.hero_role()}" class="col-start-1 row-start-1">
 			<span
 				data-hero-anchor
@@ -63,6 +67,15 @@
 			</span>
 		</h1>
 	</div>
+
+	<!-- # glow after animation --- -->
+	<div
+		aria-hidden="true"
+		class="glow pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[90dvh] w-screen -translate-x-1/2"
+		style="--t0: {at.release + 2700}ms"
+	></div>
+
+	<!-- # scroll symbol --- -->
 	<a
 		href="#intro"
 		aria-label={m.intro_more()}
@@ -74,6 +87,7 @@
 </section>
 
 <style>
+	/* # keyframes --- */
 	@keyframes appear {
 		from {
 			opacity: 0;
@@ -86,6 +100,17 @@
 		}
 		to {
 			clip-path: circle(0.85em at 0.435em 0.365em);
+		}
+	}
+
+	@keyframes glow {
+		from {
+			scale: 1 0;
+			opacity: 0;
+		}
+		to {
+			scale: 1 1;
+			opacity: 1;
 		}
 	}
 
@@ -112,6 +137,7 @@
 		}
 	}
 
+	/* # written lines --- */
 	:global([data-play]) .line {
 		color: var(--ctp-text);
 	}
@@ -126,6 +152,7 @@
 			unwrite var(--erase) calc(var(--out) + var(--i) * var(--back)) forwards;
 	}
 
+	/* # name, role and scroll symbol --- */
 	:global([data-play]) .name .ch:first-child {
 		animation:
 			write var(--write) calc(var(--t0) - 300ms) both,
@@ -141,5 +168,25 @@
 		.wheel {
 			animation: wheel 1.8s ease-in-out infinite;
 		}
+	}
+
+	/* # glow after animation --- */
+	.glow {
+		transform-origin: bottom;
+		scale: 1 0.7;
+		opacity: 0.6;
+		background: radial-gradient(
+			ellipse 110% 100% at 50% 100%,
+			color-mix(in oklab, var(--ctp-red) 32%, transparent),
+			color-mix(in oklab, var(--ctp-red) 18%, transparent) 20%,
+			color-mix(in oklab, var(--ctp-red) 8%, transparent) 42%,
+			color-mix(in oklab, var(--ctp-red) 2.5%, transparent) 64%,
+			transparent 85%
+		);
+	}
+
+	:global([data-play]) .glow {
+		opacity: 1;
+		animation: glow 3.5s ease-in-out var(--t0) infinite alternate backwards;
 	}
 </style>
