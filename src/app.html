@@ -232,7 +232,7 @@
 						lit.forEach((el, i) => {
 							const top = el.getBoundingClientRect().top;
 							const p =
-								Math.min(Math.max((innerHeight * 0.75 - top) / (innerHeight * 0.55), 0), 1) * 1.2;
+								Math.min(Math.max((innerHeight * 0.85 - top) / (innerHeight * 0.55), 0), 1) * 1.2;
 							if (p > goal[i]) goal[i] = p;
 						});
 						if (!busy) {
