@@ -127,10 +127,14 @@
 					let wasActive = false;
 					let last = 0;
 					fig.addEventListener('click', (e) => {
-						const btn = /** @type {Element} */ (e.target).closest('[data-goto]');
-						if (!btn) return;
-						const k = Number(/** @type {HTMLElement} */ (btn).dataset.goto);
-						start = performance.now() - k * per;
+						const target = /** @type {Element} */ (e.target);
+						const btn = /** @type {HTMLElement | null} */ (target.closest('[data-goto]'));
+						const step = /** @type {HTMLElement | null} */ (target.closest('[data-step]'));
+						if (btn) start = performance.now() - Number(btn.dataset.goto) * per;
+						if (step) {
+							const cur = Math.floor(((performance.now() - start) % (n * per)) / per);
+							start = performance.now() - ((cur + Number(step.dataset.step) + n) % n) * per;
+						}
 					});
 					const tick = (now) => {
 						const active = fig.hasAttribute('data-active');

@@ -2,14 +2,14 @@
 	import type { Component } from 'svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, ExternalLink } from '@lucide/svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { href } from '#lib/i18n.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { work } from '#lib/work/index.js';
-	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
 	import Band from '#lib/components/ui/Band.svelte';
 	import Seo from '#lib/components/ui/Seo.svelte';
+	import OutLink from '#lib/components/ui/OutLink.svelte';
 
 	let { data } = $props();
 
@@ -43,10 +43,13 @@
 		<span class="flex items-center gap-4">
 			<time>{entry.dateEnd ? `${entry.date} - ${entry.dateEnd}` : entry.date}</time>
 			{#if entry.repo}
-				<ButtonLink href={entry.repo} size="sm" external>
-					<ExternalLink class="size-3.5" aria-hidden="true" />
-					GitHub
-				</ButtonLink>
+				<OutLink
+					href={entry.repo}
+					brand="github"
+					name="GitHub"
+					detail={entry.repo.replace('https://github.com/', '')}
+					size="sm"
+				/>
 			{/if}
 		</span>
 	</div>

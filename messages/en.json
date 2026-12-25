@@ -58,7 +58,6 @@
 	"intro_text": "Datatekniker with a specialisation in programming. Works mostly in Rust and C#, with a focus on code that is easy to read and maintain.",
 	"intro_more": "Keep scrolling to get to know me",
 	"intro_from": "From Denmark",
-	"intro_github": "Find me on GitHub",
 
 	"home_values_label": "What I care about",
 	"home_values_1": "Things that do one thing well",
@@ -76,6 +75,8 @@
 	"hl_scroll_hint": "Keep scrolling to read on",
 	"hl_zoom": "View full size",
 	"hl_zoom_toggle": "Zoom in or out",
+	"hl_prev": "Previous image",
+	"hl_next": "Next image",
 
 	"outro_text": "Want to know more? Read about me, or see what I've worked on.",
 

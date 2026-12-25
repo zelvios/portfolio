@@ -2,15 +2,14 @@
 	import type { Picture } from '@sveltejs/enhanced-img';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
-	import { ArrowRight, ChevronDown, ExternalLink } from '@lucide/svelte';
+	import { ArrowRight, BookOpen, ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { href } from '#lib/i18n.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { work } from '#lib/work/index.js';
 	import GridFrame from '#lib/components/ui/GridFrame.svelte';
 	import GridCell from '#lib/components/ui/GridCell.svelte';
-	import SectionLabel from '#lib/components/ui/SectionLabel.svelte';
-	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
 	import Shot from '#lib/components/ui/Shot.svelte';
+	import OutLink from '#lib/components/ui/OutLink.svelte';
 
 	const thumbs = import.meta.glob<Picture>('/src/lib/assets/highlights/*.png', {
 		eager: true,
@@ -53,15 +52,12 @@
 		class="isolate before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-mantle"
 	>
 		<GridCell fadeSides>
-			<div class="flex flex-wrap items-center justify-between gap-3">
-				<SectionLabel text={m.hl_label()} />
-				<p class="flex items-center gap-1.5 text-xs text-subtext0">
-					<ChevronDown class="size-3.5 text-accent motion-safe:animate-bounce" aria-hidden="true" />
-					{m.hl_scroll_hint()}
-				</p>
-			</div>
+			<h2 class="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+				<span class="block text-text">{m.hl_label()}.</span>
+				<span class="block text-overlay1">{m.hl_scroll_hint()}.</span>
+			</h2>
 
-			<div data-reveal class="stack relative mt-6 [--card:74dvh] sm:[--card:30rem]">
+			<div data-reveal class="stack relative mt-6 [--card:74dvh] sm:[--card:32rem]">
 				<span
 					aria-hidden="true"
 					class="pointer-events-none absolute top-0 left-0 w-0"
@@ -93,30 +89,66 @@
 				{#each items as item, i (item.slug)}
 					{@const link = resolve(href(`/work/${item.slug}`) as Path)}
 					{@const extra = extras[item.slug]}
-					<div class="sticky top-0 flex h-dvh items-center">
+					<div class="pointer-events-none sticky top-0 flex h-dvh items-center">
 						<article
-							class="card relative grid w-full origin-top items-center gap-6 border border-surface0 bg-crust p-5 shadow-xl shadow-crust/60 max-sm:min-h-(--card) sm:h-(--card) sm:grid-cols-2 sm:gap-10 sm:p-8"
+							class="card pointer-events-auto relative grid w-full origin-top items-center gap-6 border border-surface0 bg-crust p-5 shadow-xl shadow-crust/60 max-sm:min-h-(--card) sm:h-(--card) sm:grid-cols-2 sm:gap-10 sm:p-8"
 							style="top: {(i - (total - 1) / 2) * 1.25}rem; --to: {1 -
 								(total - i) * 0.03}; animation-range: contain {(i / total) * 100}% contain 100%"
 						>
-							<div class="flex flex-col self-stretch pb-6">
-								<h3 class="text-xl font-bold tracking-tight text-accent sm:text-2xl">
+							<div class="flex flex-col self-stretch">
+								<h3 class="text-xl leading-tight font-bold tracking-tight text-accent sm:text-2xl">
 									{item.name}
 								</h3>
-								<p class="mt-1 text-sm text-subtext0">{item.summary()}</p>
-								<p class="my-auto py-4 text-sm leading-relaxed text-subtext1">{extra.text()}</p>
-								<p class="text-xs text-subtext0">{item.tag}</p>
+								<p
+									class="mt-1 text-lg leading-tight font-bold tracking-tight text-overlay1 sm:text-xl"
+								>
+									{item.summary()}
+								</p>
 
-								<div class="mt-4 flex flex-wrap gap-3">
-									<ButtonLink href={link} size="sm">
-										{m.about_read_more()}<span class="sr-only"> - {item.name}</span>
-										<ArrowRight class="size-3.5" aria-hidden="true" />
-									</ButtonLink>
+								<p class="my-auto py-4 text-sm leading-relaxed text-subtext1">
+									{extra.text()}
+								</p>
+
+								<ul class="flex flex-wrap gap-1.5 border-t border-surface0 pt-4">
+									{#each item.tag.split(' - ') as tech (tech)}
+										<li class="border border-surface0 px-2 py-0.5 text-[11px] text-subtext0">
+											{tech}
+										</li>
+									{/each}
+								</ul>
+
+								<div class="mt-4 grid gap-3 {item.repo ? 'sm:grid-cols-2' : ''}">
+									<a
+										href={link}
+										class="group/in flex items-center gap-3 border border-surface0 bg-mantle p-2 transition-colors hover:border-surface2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+									>
+										<span
+											class="flex size-8 shrink-0 items-center justify-center border border-surface0 bg-crust text-subtext0 transition-colors group-hover/in:text-accent"
+										>
+											<BookOpen class="size-4" aria-hidden="true" />
+										</span>
+										<span class="min-w-0 flex-1">
+											<span class="block text-xs leading-tight font-bold text-text">
+												{m.about_read_more()}
+											</span>
+											<span class="block truncate text-[11px] text-subtext0">
+												/work/{item.slug}
+											</span>
+										</span>
+										<ArrowRight
+											class="size-3.5 shrink-0 text-surface2 transition-colors group-hover/in:text-accent"
+											aria-hidden="true"
+										/>
+									</a>
 									{#if item.repo}
-										<ButtonLink href={item.repo} size="sm" external>
-											<ExternalLink class="size-3.5" aria-hidden="true" />
-											GitHub
-										</ButtonLink>
+										<OutLink
+											href={item.repo}
+											brand="github"
+											name="GitHub"
+											detail={item.repo.replace('https://github.com/', '')}
+											size="sm"
+											tone="mantle"
+										/>
 									{/if}
 								</div>
 							</div>
@@ -173,6 +205,14 @@
 								</div>
 
 								<div class="flex h-7 items-center justify-center gap-2">
+									<button
+										type="button"
+										data-step="-1"
+										aria-label={m.hl_prev()}
+										class="flex size-7 cursor-pointer items-center justify-center border border-surface0 text-subtext0 transition-colors hover:border-surface2 hover:text-accent"
+									>
+										<ChevronLeft class="size-4" aria-hidden="true" />
+									</button>
 									{#each extra.images.keys() as k (k)}
 										<button
 											type="button"
@@ -188,6 +228,14 @@
 											</span>
 										</button>
 									{/each}
+									<button
+										type="button"
+										data-step="1"
+										aria-label={m.hl_next()}
+										class="flex size-7 cursor-pointer items-center justify-center border border-surface0 text-subtext0 transition-colors hover:border-surface2 hover:text-accent"
+									>
+										<ChevronRight class="size-4" aria-hidden="true" />
+									</button>
 								</div>
 							</figure>
 						</article>
