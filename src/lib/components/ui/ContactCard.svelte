@@ -14,7 +14,7 @@
 </script>
 
 <a
-	class="group relative flex items-center gap-4 rounded-md border border-surface1 bg-mantle px-5 py-6"
+	class="group relative flex items-center gap-4 border border-surface1 bg-mantle px-5 py-6"
 	data-spot
 	{href}
 	rel={external ? 'noopener noreferrer' : undefined}
