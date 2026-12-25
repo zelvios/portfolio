@@ -4,10 +4,11 @@
 	import { href } from '#lib/i18n.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { work } from '#lib/work/index.js';
-	import WorkRow from '#lib/components/ui/WorkRow.svelte';
+	import Shot from '#lib/components/ui/Shot.svelte';
 	import Seo from '#lib/components/ui/Seo.svelte';
 	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
 	import DotPattern from '#lib/components/ui/DotPattern.svelte';
+	import { ArrowRight } from '@lucide/svelte';
 
 	const groups = $derived([
 		{
@@ -166,23 +167,64 @@
 
 <div class="px-6 py-16 sm:px-8 sm:py-24">
 	{#each groups as group (group.id)}
-		<section class="mt-12 first:mt-0" aria-labelledby="work-{group.id}">
-			<h2 id="work-{group.id}" class="text-xl font-bold tracking-tight text-text sm:text-2xl">
-				{group.label}
+		<section class="mt-14 first:mt-0" aria-labelledby="work-{group.id}">
+			<h2 id="work-{group.id}" class="text-2xl leading-tight font-bold tracking-tight text-text">
+				{group.label}.
 			</h2>
 
 			<ul class="mt-4 divide-y divide-surface0 border-y border-surface0">
-				{#each group.items as item (item.slug)}
+				{#each group.items as item, i (item.slug)}
 					<li>
-						<WorkRow
+						<a
 							href={resolve(href(`/work/${item.slug}`) as Path)}
-							name={item.name}
-							text={item.summary()}
-							tag={item.tag}
-							date={item.date}
-							dateEnd={item.dateEnd}
-							image={item.image}
-						/>
+							data-spot
+							class="group/row relative flex items-center gap-4 py-6 sm:gap-6"
+						>
+							<span
+								aria-hidden="true"
+								class="text-4xl leading-none font-medium tracking-tighter text-transparent italic [-webkit-text-stroke:2px_var(--ctp-surface2)] sm:text-5xl"
+							>
+								{String(i + 1).padStart(2, '0')}
+							</span>
+
+							<span class="min-w-0 flex-1">
+								<span class="block text-lg leading-tight font-bold">
+									<span class="text-text transition-colors group-hover/row:text-accent">
+										{item.name}.
+									</span>
+									<span class="text-overlay1">{item.summary()}.</span>
+								</span>
+								<span class="mt-3 flex flex-wrap gap-1.5">
+									{#each item.tag.split(' - ') as tech (tech)}
+										<span class="border border-surface0 px-2 py-0.5 text-[11px] text-subtext0">
+											{tech}
+										</span>
+									{/each}
+								</span>
+								<span class="mt-3 block text-xs text-subtext0 sm:hidden">
+									{item.date}{item.dateEnd ? ` - ${item.dateEnd}` : ''}
+								</span>
+							</span>
+
+							<span class="shrink-0 text-xs text-subtext0 max-sm:hidden">
+								{item.date}{item.dateEnd ? ` - ${item.dateEnd}` : ''}
+							</span>
+							<span
+								class="flex size-10 shrink-0 items-center justify-center border border-surface1 text-subtext0 transition-colors group-hover/row:border-accent group-hover/row:text-accent"
+							>
+								<ArrowRight class="size-4" aria-hidden="true" />
+							</span>
+
+							{#if item.image}
+								<span
+									aria-hidden="true"
+									class="pointer-events-none absolute z-10 hidden w-96 origin-left -translate-y-1/2 [transform:perspective(900px)_rotateY(0deg)_scale(0.94)] overflow-hidden rounded-md border border-surface1 bg-mantle opacity-0 shadow-2xl shadow-crust transition-[opacity,transform] duration-300 ease-out group-hover/row:[transform:perspective(900px)_rotateY(-14deg)_rotateX(4deg)_scale(1)] group-hover/row:opacity-100 motion-reduce:transition-none lg:block"
+									style="left: clamp(0px, calc(var(--mx, 0px) + 24px), calc(100% - 24rem)); top: var(--my, 0px);"
+								>
+									<Shot src={item.image} alt="" fit="contain" sizes="384px" />
+								</span>
+							{/if}
+						</a>
 					</li>
 				{/each}
 			</ul>
