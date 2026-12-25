@@ -204,6 +204,14 @@
 					el.style.setProperty('--my', `${e.clientY - r.top}px`);
 				});
 
+				document.querySelectorAll('[data-once]').forEach((el) => {
+					el.addEventListener('pointerenter', () => {
+						if (el.hasAttribute('data-run')) return;
+						el.toggleAttribute('data-run', true);
+						setTimeout(() => el.removeAttribute('data-run'), Number(el.dataset.once));
+					});
+				});
+
 				const lit = [...document.querySelectorAll('.write-scroll')];
 				if (lit.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 					const goal = lit.map(() => 0);

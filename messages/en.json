@@ -55,7 +55,6 @@
 	"hero_line_1": "Software gets complicated.",
 	"hero_line_2": "I keep it\nmaintainable.",
 
-	"intro_label": "In short",
 	"intro_text": "Datatekniker with a specialisation in programming. Works mostly in Rust and C#, with a focus on code that is easy to read and maintain.",
 	"intro_more": "Keep scrolling to get to know me",
 	"intro_from": "From Denmark",
@@ -65,11 +64,7 @@
 	"home_values_1": "Things that do one thing well",
 	"home_values_2": "Code the next person can read",
 	"home_values_3": "Fast by default",
-	"home_values_more": "Read about how I work",
 	"home_workmethod_label": "My approach",
-	"home_workmethod_process_label": "Process",
-	"home_workmethod_arch_label": "Architecture",
-	"home_workmethod_thoughts_label": "Thoughts",
 	"home_workmethod_more": "Read about SenseCare",
 
 	"hl_label": "Highlights",
@@ -78,7 +73,6 @@
 	"hl_2_title": "Built to ship almost no JavaScript",
 	"hl_2_text": "SvelteKit with adapter-static prerenders every page to plain HTML, so nothing runs on a server and most pages ship zero client JS. Critical CSS is inlined, the fonts are self-hosted and subset, and Paraglide compiles the Danish and English strings at build time.",
 	"hl_image": "Image {n}",
-	"hl_images": "Images",
 	"hl_scroll_hint": "Keep scrolling to read on",
 	"hl_zoom": "View full size",
 	"hl_zoom_toggle": "Zoom in or out",

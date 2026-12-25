@@ -31,7 +31,6 @@
 	/* defaults for animations */
 	--twinkle-delay: 0s;
 	--twinkle-duration: 6s;
-	--shine-delay: 0s;
 	--write: 500ms;
 	--step: 40ms;
 	--t0: 0ms;
@@ -139,18 +138,6 @@
 		85% {
 			opacity: 1;
 			scale: 1;
-		}
-	}
-
-	--animate-shine: shine 8s linear var(--shine-delay) infinite;
-
-	@keyframes shine {
-		0% {
-			background-position: -50% 0;
-		}
-		25%,
-		100% {
-			background-position: -250% 0;
 		}
 	}
 }
