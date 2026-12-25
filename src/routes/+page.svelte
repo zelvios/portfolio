@@ -1,7 +1,6 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
-	import Header from '#lib/components/layout/Header.svelte';
 	import HomeHero from '#lib/components/sections/HomeHero.svelte';
 	import HomeIntro from '#lib/components/sections/HomeIntro.svelte';
 	import HomeApproach from '#lib/components/sections/HomeApproach.svelte';
@@ -67,8 +66,6 @@
 </svelte:head>
 
 <HomeHero />
-<div data-sticky-sentinel class="mt-16 h-px"></div>
-<Header hero />
 <HomeIntro />
 <HomeApproach />
 <HomeHighlights />

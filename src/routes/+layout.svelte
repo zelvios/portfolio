@@ -38,10 +38,8 @@
 </svelte:head>
 
 <div class="flex min-h-dvh flex-col">
-	{#if page.route.id !== '/'}
-		<Header />
-	{/if}
-	<main class="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 py-16 sm:px-8">
+	<Header />
+	<main class="mx-auto flex w-full max-w-page flex-1 flex-col px-6 py-16 sm:px-8">
 		{@render children()}
 	</main>
 </div>

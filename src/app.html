@@ -37,19 +37,6 @@
 			(() => {
 				const d = document.documentElement;
 
-				const sentinel = document.querySelector('[data-sticky-sentinel]');
-				if (sentinel && sentinel.nextElementSibling) {
-					const target = sentinel.nextElementSibling;
-					new IntersectionObserver(
-						([entry]) =>
-							target.toggleAttribute(
-								'data-stuck',
-								!entry.isIntersecting && entry.boundingClientRect.top < 0
-							),
-						{ rootMargin: '-1px 0px 0px 0px' }
-					).observe(sentinel);
-				}
-
 				// scroll progress and scroll-stepped highlights
 				const tracks = [...document.querySelectorAll('[data-reveal]')].map((track) => ({
 					track,
@@ -140,10 +127,14 @@
 					let wasActive = false;
 					let last = 0;
 					fig.addEventListener('click', (e) => {
-						const btn = /** @type {Element} */ (e.target).closest('[data-goto]');
-						if (!btn) return;
-						const k = Number(/** @type {HTMLElement} */ (btn).dataset.goto);
-						start = performance.now() - k * per;
+						const target = /** @type {Element} */ (e.target);
+						const btn = /** @type {HTMLElement | null} */ (target.closest('[data-goto]'));
+						const step = /** @type {HTMLElement | null} */ (target.closest('[data-step]'));
+						if (btn) start = performance.now() - Number(btn.dataset.goto) * per - 50;
+						if (step) {
+							const cur = Math.floor(((performance.now() - start) % (n * per)) / per);
+							start = performance.now() - ((cur + Number(step.dataset.step) + n) % n) * per;
+						}
 					});
 					const tick = (now) => {
 						const active = fig.hasAttribute('data-active');
@@ -196,6 +187,17 @@
 					})
 				);
 
+				document.addEventListener('click', (e) => {
+					const btn = e.target instanceof Element ? e.target.closest('[data-show]') : null;
+					if (!btn) return;
+					const box = btn.closest('[data-lightbox]');
+					const next = document.getElementById(btn.getAttribute('data-show') || '');
+					if (!box || !next) return;
+					document.getElementById(btn.getAttribute('data-check') || '')?.click();
+					box.hidePopover();
+					next.showPopover();
+				});
+
 				// close an open lightbox when the page scrolls
 				addEventListener(
 					'scroll',
@@ -216,6 +218,256 @@
 					el.style.setProperty('--mx', `${e.clientX - r.left}px`);
 					el.style.setProperty('--my', `${e.clientY - r.top}px`);
 				});
+
+				document.querySelectorAll('[data-hover-menu]').forEach((btn) => {
+					const menu = document.getElementById(btn.getAttribute('popovertarget') || '');
+					if (!menu) return;
+					let timer = 0;
+					const open = (e) => {
+						if (e.pointerType !== 'mouse') return;
+						clearTimeout(timer);
+						if (!menu.matches(':popover-open')) menu.showPopover();
+					};
+					const close = (e) => {
+						if (e.pointerType !== 'mouse') return;
+						timer = setTimeout(() => {
+							if (menu.matches(':popover-open')) menu.hidePopover();
+						}, 150);
+					};
+					[btn, menu].forEach((el) => {
+						el.addEventListener('pointerenter', open);
+						el.addEventListener('pointerleave', close);
+					});
+					btn.addEventListener('click', (e) => {
+						if (menu.matches(':popover-open') && btn.dataset.href) {
+							e.preventDefault();
+							location.href = btn.dataset.href;
+						}
+					});
+				});
+
+				const seen = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (!entry.isIntersecting) return;
+							entry.target.removeAttribute('data-wait');
+							seen.unobserve(entry.target);
+						});
+					},
+					{ threshold: 0.4 }
+				);
+				document.querySelectorAll('[data-seen]').forEach((el) => {
+					el.setAttribute('data-wait', '');
+					seen.observe(el);
+				});
+
+				document.querySelectorAll('[data-swipe]').forEach((el) => {
+					let from = null;
+					let moved = false;
+					const shift = (e) => (e.clientX - from) / el.clientWidth;
+					const move = (e) => {
+						if (from === null) return;
+						if (Math.abs(shift(e)) > 0.01) {
+							moved = true;
+							el.toggleAttribute('data-dragging', true);
+						}
+						el.style.setProperty('--drag', String(Math.max(-1, Math.min(1, shift(e) * 1.6))));
+					};
+					const end = (e) => {
+						if (from === null) return;
+						const by = shift(e);
+						from = null;
+						el.removeAttribute('data-dragging');
+						el.style.removeProperty('--drag');
+						if (Math.abs(by) < 0.08) return;
+						const picks = [...el.querySelectorAll(':scope > input')];
+						const cur = picks.findIndex((pick) => pick.checked);
+						picks[(cur + (by < 0 ? 1 : -1) + picks.length) % picks.length].checked = true;
+					};
+					el.addEventListener('pointerdown', (e) => {
+						if (e.button || !(e.target instanceof Element) || !e.target.closest('[data-stage]'))
+							return;
+						from = e.clientX;
+						moved = false;
+					});
+					addEventListener('pointermove', move);
+					addEventListener('pointerup', end);
+					addEventListener('pointercancel', end);
+					el.addEventListener(
+						'click',
+						(e) => {
+							if (!moved) return;
+							moved = false;
+							e.preventDefault();
+							e.stopPropagation();
+						},
+						true
+					);
+				});
+
+				document.querySelectorAll('[data-once]').forEach((el) => {
+					el.addEventListener('pointerenter', () => {
+						if (el.hasAttribute('data-run')) return;
+						el.toggleAttribute('data-run', true);
+						setTimeout(() => el.removeAttribute('data-run'), Number(el.dataset.once));
+					});
+				});
+
+				const lit = [...document.querySelectorAll('.write-scroll')];
+				if (lit.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					const goal = lit.map(() => 0);
+					const now = lit.map(() => 0);
+					let busy = false;
+					const glide = () => {
+						busy = false;
+						lit.forEach((el, i) => {
+							const gap = goal[i] - now[i];
+							if (gap <= 0) return;
+							now[i] += Math.min(Math.max(gap * 0.08, 0.001), 0.012, gap);
+							el.style.setProperty('--lit', now[i].toFixed(4));
+							if (now[i] < goal[i]) busy = true;
+						});
+						if (busy) requestAnimationFrame(glide);
+					};
+					const measure = () => {
+						lit.forEach((el, i) => {
+							const top = el.getBoundingClientRect().top;
+							const p =
+								Math.min(Math.max((innerHeight * 0.85 - top) / (innerHeight * 0.55), 0), 1) * 1.2;
+							if (p > goal[i]) goal[i] = p;
+						});
+						if (!busy) {
+							busy = true;
+							requestAnimationFrame(glide);
+						}
+					};
+					lit.forEach((el) => el.toggleAttribute('data-on', true));
+					addEventListener('scroll', measure, { passive: true });
+					addEventListener('resize', measure);
+					measure();
+				}
+
+				const hero = /** @type {HTMLElement | null} */ (document.querySelector('[data-hero]'));
+				const canvas = hero && hero.querySelector('canvas');
+				const anchor = hero && hero.querySelector('[data-hero-anchor]');
+				const clear = hero && [...hero.querySelectorAll('[data-hero-clear]')].pop();
+				if (hero && canvas && anchor) {
+					const ctx = canvas.getContext('2d');
+					const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+					const play = !still;
+					const at = {
+						grid: Number(hero.dataset.grid),
+						point: Number(hero.dataset.point),
+						release: Number(hero.dataset.release)
+					};
+					let w = 0;
+					let h = 0;
+					let dots = [];
+					let color = '';
+					let frame = 0;
+					let visible = true;
+					let running = true;
+					let fade = play ? 1 : 0;
+
+					const layout = () => {
+						const r = canvas.getBoundingClientRect();
+						const a = (anchor.firstElementChild || anchor).getBoundingClientRect();
+						const c = (clear || anchor).getBoundingClientRect();
+						const dpr = Math.min(devicePixelRatio || 1, 2);
+						w = r.width;
+						h = r.height;
+						canvas.width = w * dpr;
+						canvas.height = h * dpr;
+						ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+						const gap = w < 640 ? 140 : 230;
+						const pad = 48;
+						const cols = Math.max(Math.floor(w / gap), 1);
+						const rows = Math.max(Math.floor(h / gap), 1);
+						const ox = (w - (cols - 1) * gap) / 2;
+						const oy = (h - (rows - 1) * gap) / 2;
+						const fs = parseFloat(getComputedStyle(anchor).fontSize);
+						const sr = Math.max(fs * 0.075, 3);
+						const cx = a.left - r.left + fs * 0.435;
+						const top = a.top - r.top + fs * 0.29 + sr;
+						const cells = [];
+						for (let i = 0; i < cols * rows; i++) {
+							const gx = ox + (i % cols) * gap;
+							const gy = oy + Math.floor(i / cols) * gap;
+							const inside =
+								gx > c.left - r.left - pad &&
+								gx < c.right - r.left + pad &&
+								gy > c.top - r.top - pad &&
+								gy < c.bottom - r.top + pad;
+							if (!inside) cells.push({ gx, gy });
+						}
+						dots = cells.map(({ gx, gy }, i) => {
+							const old = dots[i];
+							return {
+								x: old ? old.x : Math.random() * w,
+								y: old ? old.y : Math.random() * h,
+								vx: old ? old.vx : 0,
+								vy: old ? old.vy : 0,
+								a: Math.random() * Math.PI * 2,
+								r: 8,
+								gx,
+								gy,
+								cx,
+								cy: top,
+								sr
+							};
+						});
+					};
+
+					hero.toggleAttribute('data-play', play);
+					const start = performance.now();
+					const step = (now) => {
+						const t = play ? now - start : Infinity;
+						const mode = t < at.grid ? 0 : t < at.point ? 1 : t < at.release ? 2 : 3;
+						if (mode === 3) fade = Math.max(fade - 0.1, 0);
+						running = visible && !still && fade > 0;
+						if (frame++ % 30 === 0) color = getComputedStyle(canvas).color;
+						ctx.clearRect(0, 0, w, h);
+						ctx.globalAlpha = fade;
+						ctx.fillStyle = color;
+						for (const d of dots) {
+							if (mode === 0) {
+								d.a += (Math.random() - 0.5) * 0.3;
+								d.vx = (d.vx + Math.cos(d.a) * 0.008) * 0.98;
+								d.vy = (d.vy + Math.sin(d.a) * 0.008) * 0.98;
+							} else {
+								const ease = mode === 1 ? Math.min((t - at.grid) / 800, 1) ** 2 : 1;
+								const k = mode === 1 ? 0.012 * ease : 0.03;
+								const f = mode === 1 ? 0.84 : 0.8;
+								d.vx = (d.vx + ((mode === 1 ? d.gx : d.cx) - d.x) * k) * f;
+								d.vy = (d.vy + ((mode === 1 ? d.gy : d.cy) - d.y) * k) * f;
+							}
+							if (mode > 1) d.r += (d.sr - d.r) * 0.06;
+							d.x += d.vx;
+							d.y += d.vy;
+							if (mode === 0) {
+								if (d.x < -12) d.x = w + 12;
+								if (d.x > w + 12) d.x = -12;
+								if (d.y < -12) d.y = h + 12;
+								if (d.y > h + 12) d.y = -12;
+							}
+							ctx.beginPath();
+							ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+							ctx.fill();
+						}
+						if (running) requestAnimationFrame(step);
+					};
+
+					layout();
+					addEventListener('resize', layout);
+					new IntersectionObserver(([entry]) => {
+						visible = entry.isIntersecting;
+						if (visible && !running && !still && fade > 0) {
+							running = true;
+							requestAnimationFrame(step);
+						}
+					}).observe(canvas);
+					requestAnimationFrame(step);
+				}
 			})();
 		</script>
 	</body>

@@ -31,7 +31,13 @@
 	/* defaults for animations */
 	--twinkle-delay: 0s;
 	--twinkle-duration: 6s;
-	--shine-delay: 0s;
+	--write: 500ms;
+	--step: 40ms;
+	--t0: 0ms;
+	--i: 0;
+	--n: 1;
+	--lit: 0;
+	--band: 0.07;
 
 	--ctp-crust: light-dark(#dce0e8, #11111b);
 	--ctp-mantle: light-dark(#e6e9ef, #181825);
@@ -91,6 +97,7 @@
 }
 
 @theme inline {
+	--container-page: 72rem;
 	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
 	--color-crust: var(--ctp-crust);
@@ -133,18 +140,6 @@
 			scale: 1;
 		}
 	}
-
-	--animate-shine: shine 8s linear var(--shine-delay) infinite;
-
-	@keyframes shine {
-		0% {
-			background-position: -50% 0;
-		}
-		25%,
-		100% {
-			background-position: -250% 0;
-		}
-	}
 }
 
 @layer base {
@@ -169,6 +164,44 @@
 		html {
 			scroll-behavior: smooth;
 		}
+	}
+}
+
+@keyframes write {
+	0% {
+		color: transparent;
+	}
+	30%,
+	40% {
+		color: var(--ctp-overlay0);
+	}
+	62% {
+		color: var(--ctp-red);
+	}
+}
+
+@keyframes unwrite {
+	45% {
+		color: var(--ctp-overlay0);
+	}
+	100% {
+		color: transparent;
+	}
+}
+
+@keyframes light {
+	0% {
+		color: var(--ctp-surface2);
+	}
+	50% {
+		color: var(--ctp-red);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.write-scroll[data-on] > span {
+		animation: light 1s linear both paused;
+		animation-delay: calc((var(--i) / var(--n) - var(--lit)) / var(--band) * 1s);
 	}
 }
 

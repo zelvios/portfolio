@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, GitBranch, Mail } from '@lucide/svelte';
+	import { GitBranch, Mail } from '@lucide/svelte';
 	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
 	import { href } from '#lib/i18n.js';
 	import * as m from '#lib/paraglide/messages.js';
@@ -28,8 +28,12 @@
 	</div>
 	<!-- left -->
 	<div class="max-w-md">
-		<h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{m.contact_title()}</h1>
-		<p class="mt-4 max-w-xs text-sm leading-relaxed text-subtext0">{m.contact_description()}</p>
+		<h1 class="text-4xl leading-tight font-bold tracking-tight text-text sm:text-5xl">
+			{m.contact_title()}.
+		</h1>
+		<p class="mt-2 max-w-sm text-lg leading-snug font-bold tracking-tight text-overlay1 sm:text-xl">
+			{m.contact_description()}
+		</p>
 
 		<div class="mt-8 flex flex-wrap gap-3">
 			{#each previews as entry (entry.slug)}
@@ -52,9 +56,8 @@
 				</a>
 			{/each}
 		</div>
-		<ButtonLink href={resolve(href('/') as Path)} size="sm" class="mt-4 self-start">
-			<ArrowLeft class="size-3.5" aria-hidden="true" />
-			{m.contact_back_home()}
+		<ButtonLink href={resolve(href('/') as Path)} arrow={false} class="mt-6">
+			{m.error_back()}
 		</ButtonLink>
 	</div>
 
