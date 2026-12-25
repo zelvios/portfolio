@@ -235,6 +235,21 @@
 					});
 				});
 
+				const seen = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (!entry.isIntersecting) return;
+							entry.target.removeAttribute('data-wait');
+							seen.unobserve(entry.target);
+						});
+					},
+					{ threshold: 0.4 }
+				);
+				document.querySelectorAll('[data-seen]').forEach((el) => {
+					el.setAttribute('data-wait', '');
+					seen.observe(el);
+				});
+
 				document.querySelectorAll('[data-once]').forEach((el) => {
 					el.addEventListener('pointerenter', () => {
 						if (el.hasAttribute('data-run')) return;
