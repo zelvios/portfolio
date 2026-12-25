@@ -83,7 +83,7 @@
 </section>
 
 <section class="px-6 py-16 sm:px-8 sm:py-24">
-	<div class="article max-w-3xl sm:text-[1rem] [&>p+p]:mt-8">
+	<div class="article sm:text-[1rem] [&>p+p]:mt-8">
 		<p>{m.about_bio_1()}</p>
 		<p>
 			{m.about_bio_2_pre()}
@@ -96,7 +96,7 @@
 		</p>
 	</div>
 
-	<div class="mt-8 flex max-w-3xl flex-wrap gap-3 border-b border-surface0 pb-10">
+	<div class="mt-8 flex flex-wrap gap-3 border-b border-surface0 pb-10">
 		<ButtonLink href={resolve(href('/work') as Path)}>
 			{m.about_more_work()}
 		</ButtonLink>
@@ -105,7 +105,7 @@
 		</ButtonLink>
 	</div>
 
-	<BrowserTabs {tabs} name="about-tabs" class="mt-10 max-w-3xl">
+	<BrowserTabs {tabs} name="about-tabs" class="mt-10">
 		{#snippet panel(i)}
 			{#if i === 0}
 				<div class="flex items-center gap-4">
