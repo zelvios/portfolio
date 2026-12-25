@@ -10,6 +10,7 @@
 	import Band from '#lib/components/ui/Band.svelte';
 	import Seo from '#lib/components/ui/Seo.svelte';
 	import OutLink from '#lib/components/ui/OutLink.svelte';
+	import Gallery from '#lib/components/ui/Gallery.svelte';
 
 	let { data } = $props();
 
@@ -56,6 +57,9 @@
 </header>
 
 <Band class="mt-10">
+	{#if entry.images?.length}
+		<Gallery images={entry.images} alt={entry.name} class="mb-12" />
+	{/if}
 	<article class="article">
 		{#if Content}
 			<Content />

@@ -63,7 +63,7 @@
 		'    let username = username.trim().to_lowercase();',
 		'',
 		'    let Some((user, role_name)) = repos::users::find_by_username(conn, &username).await? else {',
-		'        // Check a dummy hash anyway, so an unknown user takes as long as a wrong password.',
+		'        // Check a dummy hash anyway so an unknown user takes as long as a wrong password.',
 		'        let _ = verify_password(password.to_owned(), DUMMY_HASH.to_owned()).await;',
 		'        tracing::warn!(target: "audit", username = %username, "login attempt for unknown user");',
 		'        return Err(ApiError::Unauthorized);',

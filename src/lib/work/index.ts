@@ -12,6 +12,16 @@ const image = (name: string) => {
 	return found;
 };
 
+const originals = import.meta.glob<string>('/src/lib/assets/highlights/*.png', {
+	eager: true,
+	import: 'default',
+	query: '?url'
+});
+const shot = (name: string) => ({
+	src: image(name),
+	full: originals[`/src/lib/assets/highlights/${name}.png`]
+});
+
 export interface WorkEntry {
 	slug: string;
 	kind: 'experience' | 'project';
@@ -23,6 +33,7 @@ export interface WorkEntry {
 	date: string;
 	dateEnd?: string;
 	image?: Picture;
+	images?: { src: Picture; full: string }[];
 	repo?: string;
 }
 
@@ -46,6 +57,7 @@ export const work: WorkEntry[] = [
 		tag: 'ESP32 - Rust - SvelteKit - PostgreSQL',
 		date: '2026',
 		image: image('sensecare-1'),
+		images: [shot('sensecare-1'), shot('sensecare-2')],
 		repo: 'https://github.com/zelvios/sensecare'
 	},
 	{
@@ -58,6 +70,7 @@ export const work: WorkEntry[] = [
 		tag: 'SvelteKit - TypeScript - Tailwind CSS',
 		date: '2026',
 		image: image('portfolio-1'),
+		images: [shot('portfolio-1'), shot('portfolio-2')],
 		repo: 'https://github.com/zelvios/portfolio'
 	}
 ];

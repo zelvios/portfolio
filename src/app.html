@@ -187,6 +187,17 @@
 					})
 				);
 
+				document.addEventListener('click', (e) => {
+					const btn = e.target instanceof Element ? e.target.closest('[data-show]') : null;
+					if (!btn) return;
+					const box = btn.closest('[data-lightbox]');
+					const next = document.getElementById(btn.getAttribute('data-show') || '');
+					if (!box || !next) return;
+					document.getElementById(btn.getAttribute('data-check') || '')?.click();
+					box.hidePopover();
+					next.showPopover();
+				});
+
 				// close an open lightbox when the page scrolls
 				addEventListener(
 					'scroll',
@@ -248,6 +259,50 @@
 				document.querySelectorAll('[data-seen]').forEach((el) => {
 					el.setAttribute('data-wait', '');
 					seen.observe(el);
+				});
+
+				document.querySelectorAll('[data-swipe]').forEach((el) => {
+					let from = null;
+					let moved = false;
+					const shift = (e) => (e.clientX - from) / el.clientWidth;
+					const move = (e) => {
+						if (from === null) return;
+						if (Math.abs(shift(e)) > 0.01) {
+							moved = true;
+							el.toggleAttribute('data-dragging', true);
+						}
+						el.style.setProperty('--drag', String(Math.max(-1, Math.min(1, shift(e) * 1.6))));
+					};
+					const end = (e) => {
+						if (from === null) return;
+						const by = shift(e);
+						from = null;
+						el.removeAttribute('data-dragging');
+						el.style.removeProperty('--drag');
+						if (Math.abs(by) < 0.08) return;
+						const picks = [...el.querySelectorAll(':scope > input')];
+						const cur = picks.findIndex((pick) => pick.checked);
+						picks[(cur + (by < 0 ? 1 : -1) + picks.length) % picks.length].checked = true;
+					};
+					el.addEventListener('pointerdown', (e) => {
+						if (e.button || !(e.target instanceof Element) || !e.target.closest('[data-stage]'))
+							return;
+						from = e.clientX;
+						moved = false;
+					});
+					addEventListener('pointermove', move);
+					addEventListener('pointerup', end);
+					addEventListener('pointercancel', end);
+					el.addEventListener(
+						'click',
+						(e) => {
+							if (!moved) return;
+							moved = false;
+							e.preventDefault();
+							e.stopPropagation();
+						},
+						true
+					);
 				});
 
 				document.querySelectorAll('[data-once]').forEach((el) => {
