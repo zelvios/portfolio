@@ -2,7 +2,7 @@
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { ArrowRight } from '@lucide/svelte';
+	import { ArrowRight, ArrowUpRight } from '@lucide/svelte';
 	import { href } from '#lib/i18n.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { work } from '#lib/work/index.js';
@@ -11,7 +11,6 @@
 	import MobileMenu from '#lib/components/ui/MobileMenu.svelte';
 	import ThemeToggle from '#lib/components/ui/ThemeToggle.svelte';
 	import LanguageMenu from '#lib/components/ui/LanguageMenu.svelte';
-	import Shot from '#lib/components/ui/Shot.svelte';
 
 	const home = $derived(resolve(href('/') as Path));
 
@@ -21,7 +20,21 @@
 		{ route: '/contact', href: resolve(href('/contact') as Path), label: m.nav_contact() }
 	]);
 
-	const projects = work.filter((w) => w.kind === 'project').slice(0, 3);
+	const groups = $derived([
+		{ label: m.work_experience_label(), items: work.filter((w) => w.kind === 'experience') },
+		{ label: m.work_projects_label(), items: work.filter((w) => w.kind === 'project') }
+	]);
+
+	const current = (route: string) =>
+		page.route.id === route || page.route.id?.startsWith(route + '/');
+
+	const state =
+		'transition-colors hover:text-accent aria-[current=page]:font-bold aria-[current=page]:text-accent';
+	const heading = 'text-xs text-subtext0';
+	const entry =
+		'group/entry -mx-2 block rounded-md px-2 py-1.5 transition-colors hover:bg-surface0';
+	const title = 'block text-sm font-bold text-text transition-colors group-hover/entry:text-accent';
+	const detail = 'block text-xs text-subtext0';
 
 	const corner =
 		'pointer-events-none absolute size-1.5 border-surface1 transition-colors duration-300 group-hover/box:border-accent';
@@ -29,63 +42,84 @@
 
 {#snippet navLinks(itemClass: string, menu: boolean)}
 	{#each links as link (link.href)}
-		<li class="group/menu relative">
-			<a
-				href={link.href}
-				aria-current={page.route.id === link.route || page.route.id?.startsWith(link.route + '/')
-					? 'page'
-					: undefined}
-				class="transition-colors hover:text-accent aria-[current=page]:font-bold aria-[current=page]:text-accent {itemClass}"
-			>
-				{link.label}
-			</a>
-
+		<li class="group/work">
 			{#if menu && link.route === '/work'}
-				<div
-					class="invisible absolute top-full left-1/2 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/menu:visible group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:opacity-100"
+				<button
+					type="button"
+					popovertarget="work-menu"
+					popovertargetaction="show"
+					data-hover-menu
+					data-href={link.href}
+					aria-current={current(link.route) ? 'page' : undefined}
+					class="cursor-pointer transition-colors {current(link.route)
+						? 'font-bold text-accent'
+						: 'group-has-[:popover-open]/work:text-accent-dim hover:text-accent-dim'} {itemClass}"
 				>
-					<div class="rounded-lg border border-surface0 bg-mantle p-3 shadow-lg shadow-crust/60">
-						<ul class="grid auto-cols-[18rem] grid-flow-col gap-4">
-							{#each projects as item (item.slug)}
-								<li>
-									<a
-										href={resolve(href(`/work/${item.slug}`) as Path)}
-										class="group/card relative block overflow-hidden rounded-md border border-surface0"
-									>
-										<div class="aspect-[16/10] overflow-hidden bg-surface0">
-											{#if item.image}
-												<Shot
-													src={item.image}
-													fit="cover"
-													sizes="288px"
-													alt=""
-													class="object-top transition-transform duration-300 motion-safe:group-hover/card:scale-110"
-												/>
-											{/if}
-										</div>
-										<span
-											class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-linear-to-t from-crust to-transparent px-3 pt-10 pb-2 text-[1rem] font-bold text-text"
-										>
-											<span class="truncate">{item.name}</span>
-											<ArrowRight
-												class="size-5 shrink-0 text-subtext0 transition-colors group-hover/card:text-accent"
-												aria-hidden="true"
-											/>
-										</span>
-									</a>
-								</li>
-							{/each}
-						</ul>
+					{link.label}
+				</button>
 
-						<a
-							href={link.href}
-							class="mt-3 flex items-center justify-between border-t border-surface0 px-1 pt-3 text-[1rem] text-subtext0 transition-colors hover:text-accent"
-						>
-							{m.about_more_work()}
-							<ArrowRight class="size-4" aria-hidden="true" />
-						</a>
+				<div
+					id="work-menu"
+					popover
+					class="inset-auto top-16 left-1/2 m-0 w-[min(48rem,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-surface0 bg-crust p-1.5 text-left opacity-0 shadow-xl shadow-crust/60 transition-[opacity,display,overlay] transition-discrete duration-200 open:opacity-100 starting:open:opacity-0"
+				>
+					<div class="grid grid-cols-3 rounded-lg border border-surface0 bg-mantle">
+						<div class="p-4">
+							<p class={heading}>{link.label}</p>
+							<a href={link.href} class="{entry} mt-2">
+								<span class="{title} flex items-center gap-2">
+									{m.about_more_work()}
+									<ArrowRight class="size-3.5" aria-hidden="true" />
+								</span>
+								<span class={detail}>{m.work_all_short()}</span>
+							</a>
+						</div>
+
+						{#each groups as group (group.label)}
+							<div
+								class="relative p-4 before:absolute before:inset-y-4 before:left-0 before:border-l before:border-surface0"
+							>
+								<p class={heading}>{group.label}</p>
+								<ul class="mt-2 space-y-0.5">
+									{#each group.items as item (item.slug)}
+										<li>
+											<a href={resolve(href(`/work/${item.slug}`) as Path)} class={entry}>
+												<span class={title}>{item.name}</span>
+												<span class={detail}>{item.short()}</span>
+											</a>
+										</li>
+									{/each}
+								</ul>
+							</div>
+						{/each}
 					</div>
+
+					<a
+						href="https://github.com/zelvios"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="group/gh flex items-center justify-between gap-4 px-4 pt-3 pb-2 text-sm"
+					>
+						<span>
+							<span class="font-bold text-text">GitHub</span>
+							<span class="ml-1 text-subtext0">zelvios</span>
+						</span>
+						<span
+							class="flex items-center gap-1.5 text-subtext0 transition-colors group-hover/gh:text-accent"
+						>
+							github.com/zelvios
+							<ArrowUpRight class="size-3.5" aria-hidden="true" />
+						</span>
+					</a>
 				</div>
+			{:else}
+				<a
+					href={link.href}
+					aria-current={current(link.route) ? 'page' : undefined}
+					class="{state} {itemClass}"
+				>
+					{link.label}
+				</a>
 			{/if}
 		</li>
 	{/each}

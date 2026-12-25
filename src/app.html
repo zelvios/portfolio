@@ -208,6 +208,33 @@
 					el.style.setProperty('--my', `${e.clientY - r.top}px`);
 				});
 
+				document.querySelectorAll('[data-hover-menu]').forEach((btn) => {
+					const menu = document.getElementById(btn.getAttribute('popovertarget') || '');
+					if (!menu) return;
+					let timer = 0;
+					const open = (e) => {
+						if (e.pointerType !== 'mouse') return;
+						clearTimeout(timer);
+						if (!menu.matches(':popover-open')) menu.showPopover();
+					};
+					const close = (e) => {
+						if (e.pointerType !== 'mouse') return;
+						timer = setTimeout(() => {
+							if (menu.matches(':popover-open')) menu.hidePopover();
+						}, 150);
+					};
+					[btn, menu].forEach((el) => {
+						el.addEventListener('pointerenter', open);
+						el.addEventListener('pointerleave', close);
+					});
+					btn.addEventListener('click', (e) => {
+						if (menu.matches(':popover-open') && btn.dataset.href) {
+							e.preventDefault();
+							location.href = btn.dataset.href;
+						}
+					});
+				});
+
 				document.querySelectorAll('[data-once]').forEach((el) => {
 					el.addEventListener('pointerenter', () => {
 						if (el.hasAttribute('data-run')) return;

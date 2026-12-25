@@ -18,6 +18,7 @@ export interface WorkEntry {
 	name: string;
 	title?: () => string;
 	summary: () => string;
+	short: () => string;
 	tag: string;
 	date: string;
 	dateEnd?: string;
@@ -31,6 +32,7 @@ export const work: WorkEntry[] = [
 		kind: 'experience',
 		name: 'PakkecenterNORD',
 		summary: m.work_pcn_summary,
+		short: m.about_tl_kind_work,
 		tag: 'C# - Razor - Blazor - SQL Server',
 		date: 'Nov 2025',
 		dateEnd: 'Jan 2027'
@@ -40,6 +42,7 @@ export const work: WorkEntry[] = [
 		kind: 'project',
 		name: 'SenseCare',
 		summary: m.hl_1_title,
+		short: m.work_sensecare_short,
 		tag: 'ESP32 - Rust - SvelteKit - PostgreSQL',
 		date: '2026',
 		image: image('sensecare-1'),
@@ -51,6 +54,7 @@ export const work: WorkEntry[] = [
 		name: 'jacob-j.com',
 		title: m.work_portfolio_title,
 		summary: m.hl_2_title,
+		short: m.work_portfolio_short,
 		tag: 'SvelteKit - TypeScript - Tailwind CSS',
 		date: '2026',
 		image: image('portfolio-1'),
