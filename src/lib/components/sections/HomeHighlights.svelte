@@ -2,7 +2,7 @@
 	import type { Picture } from '@sveltejs/enhanced-img';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
-	import { ArrowRight, BookOpen, ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, X } from '@lucide/svelte';
 	import { href } from '#lib/i18n.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { work } from '#lib/work/index.js';
@@ -183,8 +183,47 @@
 												{id}
 												popover
 												data-lightbox
-												class="group/lb m-auto max-h-[90dvh] max-w-[90vw] overflow-auto border border-surface0 bg-crust p-2 backdrop:bg-crust/80 backdrop:backdrop-blur-sm"
+												class="group/lb pointer-events-auto m-auto max-h-[90dvh] max-w-[90vw] overflow-auto border border-surface0 bg-crust p-2 backdrop:bg-crust/80 backdrop:backdrop-blur-sm"
 											>
+												{#if extra.images.length > 1}
+													{@const n = extra.images.length}
+													<button
+														type="button"
+														data-show="shot-{i}-{(k - 1 + n) % n}"
+														data-check="goto-{i}-{(k - 1 + n) % n}"
+														aria-label={m.hl_prev()}
+														class="group/side fixed top-1/2 left-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-surface0 bg-crust text-subtext0 transition-colors hover:bg-surface0 sm:left-5 sm:size-12"
+													>
+														<ChevronLeft
+															class="size-5 transition-colors group-hover/side:text-accent"
+															aria-hidden="true"
+														/>
+													</button>
+													<button
+														type="button"
+														data-show="shot-{i}-{(k + 1) % n}"
+														data-check="goto-{i}-{(k + 1) % n}"
+														aria-label={m.hl_next()}
+														class="group/side fixed top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-surface0 bg-crust text-subtext0 transition-colors hover:bg-surface0 sm:right-5 sm:size-12"
+													>
+														<ChevronRight
+															class="size-5 transition-colors group-hover/side:text-accent"
+															aria-hidden="true"
+														/>
+													</button>
+												{/if}
+												<button
+													type="button"
+													popovertarget={id}
+													popovertargetaction="hide"
+													aria-label={m.close()}
+													class="group/side fixed top-2 right-2 flex size-11 cursor-pointer items-center justify-center border border-surface0 bg-crust text-subtext0 transition-colors hover:bg-surface0 sm:top-5 sm:right-5 sm:size-12"
+												>
+													<X
+														class="size-6 transition-colors group-hover/side:text-accent"
+														aria-hidden="true"
+													/>
+												</button>
 												<button
 													type="button"
 													data-zoom
@@ -216,6 +255,7 @@
 									{#each extra.images.keys() as k (k)}
 										<button
 											type="button"
+											id="goto-{i}-{k}"
 											data-goto={k}
 											aria-label={m.hl_image({ n: k + 1 })}
 											class="group/bar flex h-6 w-12 cursor-pointer items-center"

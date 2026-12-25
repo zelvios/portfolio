@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Picture } from '@sveltejs/enhanced-img';
-	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { ChevronLeft, ChevronRight, X } from '@lucide/svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import Shot from '#lib/components/ui/Shot.svelte';
 
@@ -145,6 +145,15 @@
 					<ChevronRight class={chevron} aria-hidden="true" />
 				</button>
 			{/if}
+			<button
+				type="button"
+				popovertarget="{name}-full-{i}"
+				popovertargetaction="hide"
+				aria-label={m.close()}
+				class="group/side fixed top-2 right-2 flex size-11 cursor-pointer items-center justify-center border border-surface0 bg-crust text-subtext0 transition-colors hover:bg-surface0 sm:top-5 sm:right-5 sm:size-12"
+			>
+				<X class="size-6 transition-colors group-hover/side:text-accent" aria-hidden="true" />
+			</button>
 			<button
 				type="button"
 				data-zoom

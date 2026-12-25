@@ -130,7 +130,7 @@
 						const target = /** @type {Element} */ (e.target);
 						const btn = /** @type {HTMLElement | null} */ (target.closest('[data-goto]'));
 						const step = /** @type {HTMLElement | null} */ (target.closest('[data-step]'));
-						if (btn) start = performance.now() - Number(btn.dataset.goto) * per;
+						if (btn) start = performance.now() - Number(btn.dataset.goto) * per - 50;
 						if (step) {
 							const cur = Math.floor(((performance.now() - start) % (n * per)) / per);
 							start = performance.now() - ((cur + Number(step.dataset.step) + n) % n) * per;
